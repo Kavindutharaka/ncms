@@ -1,0 +1,58 @@
+<div>
+    <div class="card">
+        <div class="card-header">
+            <h3>Restaurant Tables</h3>
+            <button class="btn btn-primary btn-sm" ng-click="openNew()" ng-if="user.role === 'Admin'"><i class="fa fa-plus"></i> Add Table</button>
+        </div>
+        <div class="card-body">
+            <div class="table-grid">
+                <div class="table-card" ng-repeat="t in tables" ng-class="'table-' + t.status.toLowerCase()">
+                    <div class="table-card-header">
+                        <strong>Table {{t.tableNumber}}</strong>
+                        <span class="status" ng-class="statusClass(t.status)">{{t.status}}</span>
+                    </div>
+                    <div class="table-card-body">
+                        <div><i class="fa fa-users"></i> {{t.capacity}} seats</div>
+                        <div ng-if="t.currentWaiter"><i class="fa fa-user"></i> {{t.currentWaiter}}</div>
+                    </div>
+                    <div class="table-card-footer">
+                        <button class="btn btn-primary btn-sm" ng-click="openOrder(t)" ng-if="t.status === 'Available' || t.status === 'Occupied'">
+                            <i class="fa fa-shopping-cart"></i> {{t.status === 'Available' ? 'New Order' : (t.currentOrderStatus === 'Billed' ? 'Billing' : 'View Order')}}
+                        </button>
+                        <button class="btn btn-outline btn-sm" ng-click="openEdit(t)" ng-if="user.role === 'Admin'"><i class="fa fa-edit"></i></button>
+                        <button class="btn btn-danger btn-sm" ng-click="remove(t)" ng-if="user.role === 'Admin' && t.status === 'Available'"><i class="fa fa-trash"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div class="modal-overlay" ng-if="showModal" ng-click="close()">
+        <div class="modal-content" ng-click="$event.stopPropagation()">
+            <div class="modal-header"><h3>{{editing ? 'Edit' : 'New'}} Table</h3><button class="modal-close" ng-click="close()">&times;</button></div>
+            <div class="modal-body">
+                <div class="form-group"><label>Table Number</label><input class="form-control" ng-model="form.tableNumber" placeholder="e.g. T01" required></div>
+                <div class="form-group"><label>Capacity (seats)</label><input type="number" class="form-control" ng-model="form.capacity" min="1"></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-outline" ng-click="close()">Cancel</button><button class="btn btn-primary" ng-click="save()">Save</button></div>
+        </div>
+    </div>
+
+    <!-- New Order Modal -->
+    <div class="modal-overlay" ng-if="showOrderModal" ng-click="closeOrderModal()">
+        <div class="modal-content" ng-click="$event.stopPropagation()">
+            <div class="modal-header"><h3>New Order - Table {{newOrder.tableName}}</h3><button class="modal-close" ng-click="closeOrderModal()">&times;</button></div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Assign Waiter</label>
+                    <select class="form-control" ng-model="newOrder.waiterId" required>
+                        <option value="">-- Select Waiter --</option>
+                        <option ng-repeat="w in waiters" value="{{w.id}}">{{w.fullName}}</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-outline" ng-click="closeOrderModal()">Cancel</button><button class="btn btn-primary" ng-click="createOrder()" ng-disabled="!newOrder.waiterId">Create Order</button></div>
+        </div>
+    </div>
+</div>

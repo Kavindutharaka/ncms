@@ -1,0 +1,419 @@
+<div ng-if="loading" class="text-center text-muted" style="padding:60px;">
+    <i class="fa fa-spinner fa-spin fa-2x"></i><br>Loading session...
+</div>
+
+<div ng-if="!loading && data">
+
+    <!-- Header -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <div>
+            <button class="btn btn-secondary btn-sm" ng-click="goBack()" style="margin-right:12px;">
+                <i class="fa fa-arrow-left"></i> Back
+            </button>
+            <strong style="font-size:18px;">{{data.session.sessionNumber}}</strong>
+            <span class="status" ng-class="data.session.status === 'Open' ? 'status-open' : 'status-paid'" style="margin-left:10px;">
+                {{data.session.status}}
+            </span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+            <span class="text-muted" style="font-size:13px;">
+                <i class="fa fa-clock-o"></i>
+                {{data.session.startedAt | date:'MMM d, h:mm a'}}
+                <span ng-if="data.session.endedAt"> → {{data.session.endedAt | date:'h:mm a'}}</span>
+                &nbsp;|&nbsp; {{data.session.startedBy}}
+            </span>
+            <button class="btn btn-danger btn-sm" ng-if="data.session.status === 'Open'"
+                    ng-click="endSession()" ng-disabled="ending">
+                <i class="fa" ng-class="ending ? 'fa-spinner fa-spin' : 'fa-stop-circle'"></i> End Session
+            </button>
+        </div>
+    </div>
+
+    <!-- Open Bills Alert -->
+    <div ng-if="data.openBills.length > 0"
+         style="background:#fff3e0;border:1px solid #ffb74d;border-radius:8px;padding:14px 18px;margin-bottom:20px;">
+        <p style="font-weight:700;color:#e65100;margin:0 0 10px;font-size:15px;">
+            <i class="fa fa-exclamation-triangle"></i>
+            {{data.openBills.length}} Unfinished Bill{{data.openBills.length > 1 ? 's' : ''}} — Please settle before ending!
+        </p>
+        <table class="table" style="margin:0;background:#fff;border-radius:6px;">
+            <thead>
+                <tr><th>Type</th><th>Bill No</th><th>Details</th><th>Total</th><th>Balance Due</th><th></th></tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="b in data.openBills">
+                    <td><span class="status status-open" style="font-size:11px;">{{b.type}}</span></td>
+                    <td><strong>{{b.billNumber}}</strong></td>
+                    <td class="text-muted" style="font-size:12px;">{{b.notes || '—'}}</td>
+                    <td>Rs. {{b.total | number:2}}</td>
+                    <td><strong style="color:#e74c3c;">Rs. {{b.balanceDue | number:2}}</strong></td>
+                    <td>
+                        <button class="btn btn-warning btn-sm" ng-click="goToBill(b)">
+                            <i class="fa fa-arrow-right"></i> Finish
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+
+    <!-- Tabs -->
+    <div style="display:flex;gap:4px;margin-bottom:16px;flex-wrap:wrap;">
+        <button class="btn btn-sm" ng-class="tab === 'summary' ? 'btn-primary' : 'btn-secondary'" ng-style="tab !== 'summary' ? {color:'#000'} : {}" ng-click="tab='summary'">
+            <i class="fa fa-bar-chart"></i> Summary
+        </button>
+        <button class="btn btn-sm" ng-class="tab === 'bills' ? 'btn-primary' : 'btn-secondary'" ng-style="tab !== 'bills' ? {color:'#000'} : {}" ng-click="tab='bills'">
+            Bills <span ng-if="data.bills.length > 0" style="background:rgba(255,255,255,0.25);border-radius:10px;padding:1px 6px;font-size:11px;">{{data.bills.length}}</span>
+        </button>
+        <button class="btn btn-sm" ng-class="tab === 'quick' ? 'btn-primary' : 'btn-secondary'" ng-style="tab !== 'quick' ? {color:'#000'} : {}" ng-click="tab='quick'">
+            Quick Bills <span ng-if="data.quickBills.length > 0" style="background:rgba(255,255,255,0.25);border-radius:10px;padding:1px 6px;font-size:11px;">{{data.quickBills.length}}</span>
+        </button>
+        <button class="btn btn-sm" ng-class="tab === 'staff' ? 'btn-primary' : 'btn-secondary'" ng-style="tab !== 'staff' ? {color:'#000'} : {}" ng-click="tab='staff'">
+            Staff Bills <span ng-if="data.staffBills.length > 0" style="background:rgba(255,255,255,0.25);border-radius:10px;padding:1px 6px;font-size:11px;">{{data.staffBills.length}}</span>
+        </button>
+        <button class="btn btn-sm" ng-class="tab === 'girl' ? 'btn-primary' : 'btn-secondary'" ng-style="tab !== 'girl' ? {color:'#000'} : {}" ng-click="tab='girl'">
+            Girl Bills <span ng-if="data.girlBills.length > 0" style="background:rgba(255,255,255,0.25);border-radius:10px;padding:1px 6px;font-size:11px;">{{data.girlBills.length}}</span>
+        </button>
+        <button class="btn btn-sm" ng-class="tab === 'grn' ? 'btn-primary' : 'btn-secondary'" ng-style="tab !== 'grn' ? {color:'#000'} : {}" ng-click="tab='grn'">
+            GRN <span ng-if="data.grns.length > 0" style="background:rgba(255,255,255,0.25);border-radius:10px;padding:1px 6px;font-size:11px;">{{data.grns.length}}</span>
+        </button>
+        <button class="btn btn-sm" ng-class="tab === 'products' ? 'btn-primary' : 'btn-secondary'" ng-style="tab !== 'products' ? {color:'#000'} : {}" ng-click="tab='products'">
+            Products <span ng-if="data.products.length > 0" style="background:rgba(255,255,255,0.25);border-radius:10px;padding:1px 6px;font-size:11px;">{{data.products.length}}</span>
+        </button>
+        <button class="btn btn-sm" ng-class="tab === 'sold' ? 'btn-primary' : 'btn-secondary'" ng-style="tab !== 'sold' ? {color:'#000'} : {}" ng-click="tab='sold'">
+            <i class="fa fa-shopping-cart"></i> Sold Items <span ng-if="data.soldProducts.length > 0" style="background:rgba(255,255,255,0.25);border-radius:10px;padding:1px 6px;font-size:11px;">{{data.soldProducts.length}}</span>
+        </button>
+        <button class="btn btn-sm" ng-class="tab === 'inout' ? 'btn-primary' : 'btn-secondary'" ng-style="tab !== 'inout' ? {color:'#000'} : {}" ng-click="tab='inout'">
+            <i class="fa fa-exchange"></i> In/Out <span ng-if="data.stockLoans && data.stockLoans.length > 0" style="background:rgba(255,255,255,0.25);border-radius:10px;padding:1px 6px;font-size:11px;">{{data.stockLoans.length}}</span>
+        </button>
+    </div>
+
+    <!-- SUMMARY TAB -->
+    <div ng-if="tab === 'summary'">
+
+        <!-- Profit Banner -->
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+            <div style="flex:1;min-width:160px;background:#132744;border:1px solid #1e3a5f;border-radius:10px;padding:16px 20px;">
+                <div style="font-size:12px;color:#8899aa;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Revenue Collected</div>
+                <div style="font-size:22px;font-weight:700;color:#27ae60;">Rs. {{data.totalRevenue | number:2}}</div>
+            </div>
+            <div style="flex:1;min-width:160px;background:#132744;border:1px solid #1e3a5f;border-radius:10px;padding:16px 20px;">
+                <div style="font-size:12px;color:#8899aa;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Cost (COGS)</div>
+                <div style="font-size:22px;font-weight:700;color:#e74c3c;">Rs. {{data.totalCost | number:2}}</div>
+            </div>
+            <div style="flex:1;min-width:160px;border-radius:10px;padding:16px 20px;"
+                 ng-style="data.profit >= 0 ? {background:'#0d2b1a',border:'1px solid #1a6b3a'} : {background:'#2b0d0d',border:'1px solid #6b1a1a'}">
+                <div style="font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;"
+                     ng-style="data.profit >= 0 ? {color:'#4caf50'} : {color:'#f44336'}">Profit</div>
+                <div style="font-size:26px;font-weight:800;"
+                     ng-style="data.profit >= 0 ? {color:'#4caf50'} : {color:'#f44336'}">
+                    <i class="fa" ng-class="data.profit >= 0 ? 'fa-arrow-up' : 'fa-arrow-down'" style="font-size:18px;margin-right:4px;"></i>
+                    Rs. {{data.profit | number:2}}
+                </div>
+            </div>
+        </div>
+
+        <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;">
+
+        <div class="card" style="flex:2;min-width:320px;">
+            <div class="card-header"><h3><i class="fa fa-bar-chart"></i> Revenue by Bill Type</h3></div>
+            <div class="card-body" style="padding:0;">
+                <table class="table" style="margin:0;">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th style="text-align:center;">Count</th>
+                            <th style="text-align:right;">Total</th>
+                            <th style="text-align:right;">Collected</th>
+                            <th style="text-align:right;">Balance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="row in data.summary" ng-if="row.count > 0">
+                            <td><span class="status" ng-class="typeClass(row.type)" style="font-size:11px;">{{row.type}}</span></td>
+                            <td style="text-align:center;">{{row.count}}</td>
+                            <td style="text-align:right;">Rs. {{row.total | number:2}}</td>
+                            <td style="text-align:right;color:#27ae60;">Rs. {{row.paid | number:2}}</td>
+                            <td style="text-align:right;" ng-style="row.balance > 0 ? {color:'#e74c3c',fontWeight:'bold'} : {}">
+                                Rs. {{row.balance | number:2}}
+                            </td>
+                        </tr>
+                        <tr ng-if="grandTotal() === 0">
+                            <td colspan="5" class="text-center text-muted" style="padding:16px;">No bills in this session.</td>
+                        </tr>
+                    </tbody>
+                    <tfoot style="border-top:2px solid #e3e8f0;">
+                        <tr style="font-weight:bold;background:#f8faff;">
+                            <td>Grand Total</td>
+                            <td style="text-align:center;">{{data.bills.length + data.quickBills.length + data.staffBills.length + data.girlBills.length}}</td>
+                            <td style="text-align:right;">Rs. {{grandTotal() | number:2}}</td>
+                            <td style="text-align:right;color:#27ae60;">Rs. {{data.totalRevenue | number:2}}</td>
+                            <td style="text-align:right;" ng-style="grandBalance() > 0 ? {color:'#e74c3c'} : {color:'#27ae60'}">
+                                Rs. {{grandBalance() | number:2}}
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <div class="card" style="flex:1;min-width:200px;">
+            <div class="card-header"><h3><i class="fa fa-money"></i> By Payment Method</h3></div>
+            <div class="card-body" style="padding:0;">
+                <table class="table" style="margin:0;">
+                    <tbody>
+                        <tr ng-repeat="p in data.paymentBreakdown">
+                            <td><i class="fa fa-circle" style="font-size:8px;margin-right:6px;color:#5c6bc0;"></i> {{p.method}}</td>
+                            <td style="text-align:right;font-weight:600;">Rs. {{p.amount | number:2}}</td>
+                        </tr>
+                        <tr ng-if="data.paymentBreakdown.length === 0">
+                            <td colspan="2" class="text-center text-muted" style="padding:16px;">No payments yet.</td>
+                        </tr>
+                    </tbody>
+                    <tfoot ng-if="data.paymentBreakdown.length > 0" style="border-top:2px solid #e3e8f0;">
+                        <tr style="font-weight:bold;">
+                            <td>Total</td>
+                            <td style="text-align:right;color:#27ae60;">Rs. {{data.totalRevenue | number:2}}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+        </div><!-- end flex row -->
+    </div><!-- end summary tab -->
+
+    <!-- BILLS TAB -->
+    <div ng-if="tab === 'bills'" class="card">
+        <div class="card-body" style="padding:0;">
+            <table class="table" style="margin:0;">
+                <thead><tr><th style="width:28px;"></th><th>Bill No</th><th>Total</th><th>Paid</th><th>Balance</th><th>Payment</th><th>Status</th><th>Time</th></tr></thead>
+                <tbody>
+                    <tr ng-repeat-start="b in data.bills" ng-click="b._exp=!b._exp" style="cursor:pointer;">
+                        <td style="text-align:center;color:#999;"><i class="fa" ng-class="b._exp ? 'fa-chevron-down' : 'fa-chevron-right'" style="font-size:11px;"></i></td>
+                        <td><strong>{{b.billNumber}}</strong></td>
+                        <td>Rs. {{b.totalAmount | number:2}}</td>
+                        <td style="color:#27ae60;">Rs. {{b.paid | number:2}}</td>
+                        <td ng-style="(b.totalAmount - b.paid) > 0 ? {color:'#e74c3c',fontWeight:'bold'} : {}">Rs. {{(b.totalAmount - b.paid) | number:2}}</td>
+                        <td class="text-muted" style="font-size:12px;">{{b.paymentMethods || '—'}}</td>
+                        <td><span class="status" ng-class="b.status === 'Paid' ? 'status-paid' : 'status-open'" style="font-size:11px;">{{b.status}}</span></td>
+                        <td class="text-muted" style="font-size:12px;">{{b.createdAt | date:'h:mm a'}}</td>
+                    </tr>
+                    <tr ng-repeat-end ng-if="b._exp" style="background:#f5f7ff;">
+                        <td colspan="8" style="padding:4px 4px 10px 36px;">
+                            <table class="table" style="margin:0;background:transparent;font-size:12px;color:#000;">
+                                <thead><tr style="background:#eef1fb;"><th>Item</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Amount</th></tr></thead>
+                                <tbody>
+                                    <tr ng-repeat="i in b.items"><td>{{i.productName}}</td><td style="text-align:center;">{{i.quantity | number:2}}</td><td style="text-align:right;">Rs. {{i.finalAmount | number:2}}</td></tr>
+                                    <tr ng-if="!b.items || b.items.length===0"><td colspan="3" class="text-muted" style="padding:8px;">No item details.</td></tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr ng-if="data.bills.length === 0"><td colspan="8" class="text-center text-muted" style="padding:20px;">No bills in this session.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- QUICK BILLS TAB -->
+    <div ng-if="tab === 'quick'" class="card">
+        <div class="card-body" style="padding:0;">
+            <table class="table" style="margin:0;">
+                <thead><tr><th style="width:28px;"></th><th>Bill No</th><th>Notes</th><th>Total</th><th>Paid</th><th>Payment</th><th>Status</th><th>Time</th></tr></thead>
+                <tbody>
+                    <tr ng-repeat-start="b in data.quickBills" ng-click="b._exp=!b._exp" style="cursor:pointer;">
+                        <td style="text-align:center;color:#999;"><i class="fa" ng-class="b._exp ? 'fa-chevron-down' : 'fa-chevron-right'" style="font-size:11px;"></i></td>
+                        <td><strong>{{b.billNumber}}</strong></td>
+                        <td class="text-muted">{{b.notes || '—'}}</td>
+                        <td>Rs. {{b.total | number:2}}</td>
+                        <td style="color:#27ae60;">Rs. {{b.paid | number:2}}</td>
+                        <td class="text-muted" style="font-size:12px;">{{b.paymentMethods || '—'}}</td>
+                        <td><span class="status" ng-class="b.status === 'Paid' ? 'status-paid' : 'status-open'" style="font-size:11px;">{{b.status}}</span></td>
+                        <td class="text-muted" style="font-size:12px;">{{b.createdAt | date:'h:mm a'}}</td>
+                    </tr>
+                    <tr ng-repeat-end ng-if="b._exp" style="background:#f5f7ff;">
+                        <td colspan="8" style="padding:4px 4px 10px 36px;">
+                            <table class="table" style="margin:0;background:transparent;font-size:12px;color:#000;">
+                                <thead><tr style="background:#eef1fb;"><th>Item</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Amount</th></tr></thead>
+                                <tbody>
+                                    <tr ng-repeat="i in b.items"><td>{{i.productName}}</td><td style="text-align:center;">{{i.quantity | number:2}}</td><td style="text-align:right;">Rs. {{i.finalAmount | number:2}}</td></tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr ng-if="data.quickBills.length === 0"><td colspan="8" class="text-center text-muted" style="padding:20px;">No quick bills in this session.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- STAFF BILLS TAB -->
+    <div ng-if="tab === 'staff'" class="card">
+        <div class="card-body" style="padding:0;">
+            <table class="table" style="margin:0;">
+                <thead><tr><th style="width:28px;"></th><th>Bill No</th><th>Staff</th><th>Total</th><th>Paid</th><th>Payment</th><th>Status</th><th>Time</th></tr></thead>
+                <tbody>
+                    <tr ng-repeat-start="b in data.staffBills" ng-click="b._exp=!b._exp" style="cursor:pointer;">
+                        <td style="text-align:center;color:#999;"><i class="fa" ng-class="b._exp ? 'fa-chevron-down' : 'fa-chevron-right'" style="font-size:11px;"></i></td>
+                        <td><strong>{{b.billNumber}}</strong></td>
+                        <td>{{b.staffName}}</td>
+                        <td>Rs. {{b.total | number:2}}</td>
+                        <td style="color:#27ae60;">Rs. {{b.paid | number:2}}</td>
+                        <td class="text-muted" style="font-size:12px;">{{b.paymentMethods || '—'}}</td>
+                        <td><span class="status" ng-class="b.status === 'Paid' ? 'status-paid' : 'status-open'" style="font-size:11px;">{{b.status}}</span></td>
+                        <td class="text-muted" style="font-size:12px;">{{b.createdAt | date:'h:mm a'}}</td>
+                    </tr>
+                    <tr ng-repeat-end ng-if="b._exp" style="background:#f5f7ff;">
+                        <td colspan="8" style="padding:4px 4px 10px 36px;">
+                            <table class="table" style="margin:0;background:transparent;font-size:12px;color:#000;">
+                                <thead><tr style="background:#eef1fb;"><th>Item</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Amount</th></tr></thead>
+                                <tbody>
+                                    <tr ng-repeat="i in b.items"><td>{{i.productName}}</td><td style="text-align:center;">{{i.quantity | number:2}}</td><td style="text-align:right;">Rs. {{i.finalAmount | number:2}}</td></tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr ng-if="data.staffBills.length === 0"><td colspan="8" class="text-center text-muted" style="padding:20px;">No staff bills in this session.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- GIRL BILLS TAB -->
+    <div ng-if="tab === 'girl'" class="card">
+        <div class="card-body" style="padding:0;">
+            <table class="table" style="margin:0;">
+                <thead><tr><th style="width:28px;"></th><th>Bill No</th><th>Girls</th><th>Total</th><th>Paid</th><th>Payment</th><th>Status</th><th>Time</th></tr></thead>
+                <tbody>
+                    <tr ng-repeat-start="b in data.girlBills" ng-click="b._exp=!b._exp" style="cursor:pointer;">
+                        <td style="text-align:center;color:#999;"><i class="fa" ng-class="b._exp ? 'fa-chevron-down' : 'fa-chevron-right'" style="font-size:11px;"></i></td>
+                        <td><strong>{{b.billNumber}}</strong></td>
+                        <td class="text-muted" style="font-size:12px;">{{b.girls || '—'}}</td>
+                        <td>Rs. {{b.total | number:2}}</td>
+                        <td style="color:#27ae60;">Rs. {{b.paid | number:2}}</td>
+                        <td class="text-muted" style="font-size:12px;">{{b.paymentMethods || '—'}}</td>
+                        <td><span class="status" ng-class="b.status === 'Paid' ? 'status-paid' : 'status-open'" style="font-size:11px;">{{b.status}}</span></td>
+                        <td class="text-muted" style="font-size:12px;">{{b.createdAt | date:'h:mm a'}}</td>
+                    </tr>
+                    <tr ng-repeat-end ng-if="b._exp" style="background:#f5f7ff;">
+                        <td colspan="8" style="padding:4px 4px 10px 36px;">
+                            <table class="table" style="margin:0;background:transparent;font-size:12px;color:#000;">
+                                <thead><tr style="background:#eef1fb;"><th>Item</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Amount</th></tr></thead>
+                                <tbody>
+                                    <tr ng-repeat="i in b.items"><td>{{i.productName}}</td><td style="text-align:center;">{{i.quantity | number:2}}</td><td style="text-align:right;">Rs. {{i.finalAmount | number:2}}</td></tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr ng-if="data.girlBills.length === 0"><td colspan="8" class="text-center text-muted" style="padding:20px;">No girl bills in this session.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- GRN TAB -->
+    <div ng-if="tab === 'grn'" class="card">
+        <div class="card-body" style="padding:0;">
+            <table class="table" style="margin:0;">
+                <thead><tr><th>GRN No</th><th>Supplier</th><th>Items</th><th>Total Cost</th><th>Received</th></tr></thead>
+                <tbody>
+                    <tr ng-repeat="g in data.grns">
+                        <td><strong>{{g.grnNumber}}</strong></td>
+                        <td>{{g.supplier}}</td>
+                        <td style="text-align:center;">{{g.itemCount}}</td>
+                        <td>Rs. {{g.totalCost | number:2}}</td>
+                        <td class="text-muted" style="font-size:12px;">{{g.receivedDate | date:'MMM d, h:mm a'}}</td>
+                    </tr>
+                    <tr ng-if="data.grns.length === 0"><td colspan="5" class="text-center text-muted" style="padding:20px;">No GRN received in this session.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- PRODUCTS TAB -->
+    <div ng-if="tab === 'products'" class="card">
+        <div class="card-body" style="padding:0;">
+            <table class="table" style="margin:0;">
+                <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Added At</th></tr></thead>
+                <tbody>
+                    <tr ng-repeat="p in data.products">
+                        <td><strong>{{p.name}}</strong></td>
+                        <td class="text-muted">{{p.category}}</td>
+                        <td>Rs. {{p.price | number:2}}</td>
+                        <td class="text-muted" style="font-size:12px;">{{p.createdAt | date:'h:mm a'}}</td>
+                    </tr>
+                    <tr ng-if="data.products.length === 0"><td colspan="4" class="text-center text-muted" style="padding:20px;">No products added in this session.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- SOLD ITEMS TAB -->
+    <div ng-if="tab === 'sold'" class="card">
+        <div class="card-header">
+            <h3><i class="fa fa-shopping-cart"></i> Sold Items This Session</h3>
+        </div>
+        <div class="card-body" style="padding:0;">
+            <table class="table" style="margin:0;">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Product</th>
+                        <th style="text-align:right;">Qty Sold</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="p in data.soldProducts">
+                        <td class="text-muted">{{$index + 1}}</td>
+                        <td><strong>{{p.name}}</strong></td>
+                        <td style="text-align:right;">
+                            <span style="background:#e8f5e9;color:#2e7d32;border-radius:12px;padding:3px 12px;font-weight:700;font-size:14px;">{{p.qty | number:0}}</span>
+                        </td>
+                    </tr>
+                    <tr ng-if="data.soldProducts.length === 0">
+                        <td colspan="3" class="text-center text-muted" style="padding:24px;">No items sold in this session.</td>
+                    </tr>
+                </tbody>
+                <tfoot ng-if="data.soldProducts.length > 0" style="border-top:2px solid #e3e8f0;">
+                    <tr style="font-weight:bold;">
+                        <td colspan="2">Total Items Sold</td>
+                        <td style="text-align:right;">
+                            <span style="background:#1565c0;color:#fff;border-radius:12px;padding:3px 14px;font-size:14px;">
+                                {{totalSold()}}
+                            </span>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- IN/OUT TAB -->
+    <div ng-if="tab === 'inout'" class="card">
+        <div class="card-body" style="padding:0;">
+            <table class="table" style="margin:0;">
+                <thead>
+                    <tr><th>Product</th><th>Qty</th><th>Given To</th><th>Notes</th><th>Out Time</th><th>Status</th><th>Returned At</th></tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="l in data.stockLoans" ng-style="l.status === 'Out' ? {'background':'#fff8f0'} : {}">
+                        <td><strong>{{l.productName}}</strong></td>
+                        <td>{{l.quantity | number:2}}</td>
+                        <td>{{l.personName}}</td>
+                        <td class="text-muted" style="font-size:12px;">{{l.notes || '—'}}</td>
+                        <td class="text-muted" style="font-size:12px;">{{l.outAt | date:'h:mm a'}}</td>
+                        <td>
+                            <span ng-if="l.status === 'Out'" style="background:#e74c3c;color:#fff;border-radius:4px;padding:2px 8px;font-size:12px;font-weight:600;"><i class="fa fa-arrow-right"></i> Out</span>
+                            <span ng-if="l.status === 'Returned'" style="background:#27ae60;color:#fff;border-radius:4px;padding:2px 8px;font-size:12px;font-weight:600;"><i class="fa fa-arrow-left"></i> Returned</span>
+                        </td>
+                        <td class="text-muted" style="font-size:12px;">{{l.returnedAt ? (l.returnedAt | date:'h:mm a') : '—'}}</td>
+                    </tr>
+                    <tr ng-if="!data.stockLoans || data.stockLoans.length === 0">
+                        <td colspan="7" class="text-center text-muted" style="padding:24px;">No In/Out activity in this session.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,47 @@
+<div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h3>Kitchen Display</h3>
+        <button class="btn btn-outline btn-sm" ng-click="load()"><i class="fa fa-refresh"></i> Refresh</button>
+    </div>
+
+    <div ng-if="kots.length === 0" class="text-center text-muted" style="padding:60px;">
+        <i class="fa fa-check-circle" style="font-size:48px;color:#27ae60;"></i>
+        <p style="margin-top:12px;font-size:18px;">All clear! No pending KOTs.</p>
+    </div>
+
+    <div class="kot-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;">
+        <div class="card" ng-repeat="kot in kots" ng-class="urgencyClass(kot.minutesElapsed)" style="border-top:4px solid" ng-style="{'border-top-color': kot.status === 'Preparing' ? '#e67e22' : '#e74c3c'}">
+            <div class="card-header" style="padding:10px 14px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <div>
+                        <strong>{{kot.kotNumber}}</strong>
+                        <span class="text-muted" style="margin-left:8px;font-size:13px;">{{kot.tableNumber}}</span>
+                    </div>
+                    <span class="status" ng-class="statusClass(kot.status)">{{kot.status}}</span>
+                </div>
+                <div style="font-size:12px;color:#888;margin-top:4px;">
+                    <i class="fa fa-clock-o"></i> {{kot.minutesElapsed}} min ago
+                    <span style="margin-left:8px;">Order: {{kot.orderNumber}}</span>
+                </div>
+            </div>
+            <div class="card-body" style="padding:10px 14px;">
+                <div ng-repeat="item in kot.items" style="padding:6px 0;border-bottom:1px solid #f0f0f0;">
+                    <span style="font-size:22px;font-weight:bold;margin-right:8px;">{{item.quantity}}x</span>
+                    <span style="font-size:15px;">{{item.productName}}</span>
+                    <div ng-if="item.notes" style="font-size:12px;color:#e74c3c;margin-top:2px;margin-left:36px;"><i class="fa fa-exclamation-circle"></i> {{item.notes}}</div>
+                </div>
+            </div>
+            <div class="card-footer" style="padding:8px 14px;display:flex;gap:8px;">
+                <button class="btn btn-warning btn-sm" style="flex:1" ng-click="updateStatus(kot,'Preparing')" ng-if="kot.status === 'Pending'">
+                    <i class="fa fa-fire"></i> Start Preparing
+                </button>
+                <button class="btn btn-success btn-sm" style="flex:1" ng-click="updateStatus(kot,'Ready')" ng-if="kot.status === 'Preparing'">
+                    <i class="fa fa-check"></i> Mark Ready
+                </button>
+                <button class="btn btn-outline btn-sm" style="flex:1" ng-if="kot.status === 'Ready'" disabled>
+                    <i class="fa fa-check-circle"></i> Ready
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,59 @@
+<div>
+    <div class="card">
+        <div class="card-header">
+            <h3>Products</h3>
+            <button class="btn btn-primary btn-sm" ng-click="openNew()"><i class="fa fa-plus"></i> Add Product</button>
+        </div>
+        <div class="card-body">
+            <div class="filter-pills">
+                <span class="filter-pill" ng-class="{'active': !filterCat}" ng-click="filterByCategory(null)">All</span>
+                <span class="filter-pill" ng-repeat="c in categories" ng-class="{'active': filterCat === c.id}" ng-click="filterByCategory(c.id)">{{c.name}}</span>
+            </div>
+            <table class="table">
+                <thead><tr><th>Name</th><th>Category</th><th>Location</th><th>Price</th><th>Cost Price</th><th>Service Charge</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                    <tr ng-repeat="p in products">
+                        <td>{{p.name}}</td><td>{{p.categoryName}}</td>
+                        <td><span ng-if="p.location" class="status status-open" style="font-size:11px;">{{p.location}}</span><span ng-if="!p.location" class="text-muted">—</span></td>
+                        <td>Rs. {{p.price | number:2}}</td>
+                        <td><span ng-if="p.costPrice > 0">Rs. {{p.costPrice | number:2}}</span><span ng-if="!p.costPrice || p.costPrice == 0" class="text-muted">—</span></td>
+                        <td><span ng-if="p.hasServiceCharge" class="text-warning">{{p.serviceChargePercent}}%</span><span ng-if="!p.hasServiceCharge" class="text-muted">No</span></td>
+                        <td><span class="status" ng-class="p.isActive ? 'status-active' : 'status-cancelled'">{{p.isActive ? 'Active' : 'Inactive'}}</span></td>
+                        <td class="text-right">
+                            <button class="btn btn-outline btn-sm" ng-click="openEdit(p)"><i class="fa fa-edit"></i></button>
+                            <button class="btn btn-danger btn-sm" ng-click="remove(p)"><i class="fa fa-trash"></i></button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <!-- Modal -->
+    <div class="modal-overlay" ng-if="showModal" ng-click="close()">
+        <div class="modal-content" ng-click="$event.stopPropagation()">
+            <div class="modal-header"><h3>{{editing ? 'Edit' : 'New'}} Product</h3><button class="modal-close" ng-click="close()">&times;</button></div>
+            <div class="modal-body">
+                <div class="form-group"><label>Name</label><input class="form-control" ng-model="form.name" required></div>
+                <div class="form-group"><label>Category</label>
+                    <select class="form-control" ng-model="form.categoryId" ng-options="c.id as c.name for c in categories" required><option value="">Select category</option></select>
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <select class="form-control" ng-model="form.location">
+                        <option value="">— None —</option>
+                        <option ng-repeat="loc in productLocations" value="{{loc}}">{{loc}}</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Price (Rs.)</label><input type="number" class="form-control" ng-model="form.price" step="0.01" required></div>
+                <div class="form-group"><label>Cost Price (Rs.)</label><input type="number" class="form-control" ng-model="form.costPrice" step="0.01" placeholder="0.00"></div>
+                <div class="form-group">
+                    <label class="checkbox-label"><input type="checkbox" ng-model="form.hasServiceCharge"> Apply Service Charge</label>
+                </div>
+                <div class="form-group" ng-if="form.hasServiceCharge">
+                    <label>Service Charge %</label><input type="number" class="form-control" ng-model="form.serviceChargePercent" step="0.01">
+                </div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-outline" ng-click="close()">Cancel</button><button class="btn btn-primary" ng-click="save()">Save</button></div>
+        </div>
+    </div>
+</div>

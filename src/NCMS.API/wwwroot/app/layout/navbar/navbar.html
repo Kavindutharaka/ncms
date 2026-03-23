@@ -1,0 +1,21 @@
+<nav class="top-navbar" ng-controller="NavbarController">
+    <div class="navbar-left">
+        <h4 class="page-title">{{restaurantName}}</h4>
+    </div>
+    <div class="navbar-right">
+        <!-- Notifications -->
+        <div class="notification-area">
+            <div ng-repeat="n in notifications" class="alert alert-{{n.type}} alert-toast" ng-animate="'fade'">
+                {{n.message}}
+            </div>
+        </div>
+        <div class="user-info">
+            <i class="fa fa-user-circle"></i>
+            <span>{{user.fullName}}</span>
+            <span class="badge badge-role">{{user.role}}</span>
+            <button class="btn btn-sm btn-logout" ng-click="logout()">
+                <i class="fa fa-sign-out"></i> Logout
+            </button>
+        </div>
+    </div>
+</nav>

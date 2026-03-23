@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html ng-app=ncmsApp>
+<head>
+    <meta charset=utf-8>
+    <meta name=viewport content="width=device-width, initial-scale=1">
+    <title>NCMS - Restaurant &amp; Nightclub Management</title>
+    <link rel=stylesheet href=lib/bootstrap.min.css>
+    <link rel=stylesheet href=lib/font-awesome.min.css>
+    <link rel=stylesheet href=assets/css/style.css>
+</head>
+<body ng-controller=MainController>
+    <!-- Login Screen -->
+    <div ng-if=!isLoggedIn class=login-wrapper>
+        <div ng-include=tpl.login></div>
+    </div>
+
+    <!-- Main App -->
+    <div ng-if=isLoggedIn class=app-wrapper>
+        <!-- Sidebar -->
+        <div ng-include="tpl.sidebar" class="sidebar" ng-class="{'sidebar-collapsed': $root.sidebarCollapsed}"></div>
+
+        <!-- Main Content -->
+        <div class="main-content" ng-class="{'main-expanded': $root.sidebarCollapsed}">
+            <!-- Navbar -->
+            <div ng-include=tpl.navbar></div>
+
+            <!-- Page Content -->
+            <div class=page-content>
+                <div ng-view></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vendor -->
+    <script src=lib/angular.min.js></script>
+    <script src=lib/angular-route.min.js></script>
+    <script src=lib/angular-animate.min.js></script>
+
+    <!-- App Core -->
+    <script src=app/app.module.js></script>
+    <script src=app/app.routes.js></script>
+    <script src=app/app.constants.js></script>
+    <script src=app/core/auth.service.js></script>
+    <script src=app/core/auth.interceptor.js></script>
+    <script src=app/core/api.service.js></script>
+    <script src=app/core/notification.service.js></script>
+
+    <!-- Layout -->
+    <script src=app/layout/navbar/navbar.controller.js></script>
+    <script src=app/layout/sidebar/sidebar.controller.js></script>
+
+    <!-- Login -->
+    <script src=app/login/login.controller.js></script>
+
+    <!-- Feature Modules -->
+    <script src=app/dashboard/dashboard.controller.js></script>
+    <script src=app/categories/categories.controller.js></script>
+    <script src=app/products/products.controller.js></script>
+    <script src=app/suppliers/suppliers.controller.js></script>
+    <script src=app/grn/grn.controller.js></script>
+    <script src=app/stock/stock.controller.js></script>
+    <script src=app/tables/tables.controller.js></script>
+    <script src=app/reservations/reservations.controller.js></script>
+    <script src=app/orders/orders.controller.js></script>
+    <script src=app/kot/kot.controller.js></script>
+    <script src=app/billing/billing.controller.js></script>
+    <script src=app/users/users.controller.js></script>
+    <script src=app/customers/customers.controller.js></script>
+    <script src=app/settings/settings.controller.js></script>
+    <script src=app/staff-bills/staff-bills.controller.js></script>
+    <script src=app/girls/girls.controller.js></script>
+    <script src=app/quick-bills/quick-bills.controller.js></script>
+    <script src=app/day-end/day-end.controller.js></script>
+    <script src=app/sessions/sessions.controller.js></script>
+    <script src=app/reports/table-report.controller.js></script>
+    <script src=app/garland/garland.controller.js></script>
+    <script src=app/packages/packages.controller.js></script>
+    <script src=app/stock-loans/stock-loans.controller.js></script>
+</body>
+</html>

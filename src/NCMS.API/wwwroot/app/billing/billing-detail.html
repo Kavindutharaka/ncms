@@ -1,0 +1,147 @@
+﻿<div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <div>
+            <button class="btn btn-outline btn-sm" ng-click="goBack()"><i class="fa fa-arrow-left"></i> Billing</button>
+            <h3 style="display:inline;margin-left:12px;">
+                <span ng-if="bill">Bill {{bill.billNumber}}</span>
+                <span ng-if="!bill && order">Order {{order.orderNumber}}</span>
+            </h3>
+        </div>
+    </div>
+
+    <div style="display:flex;gap:16px;flex-wrap:wrap;" ng-if="order">
+        <!-- Order Summary -->
+        <div class="card" style="flex:1;min-width:280px;">
+            <div class="card-header"><h3>Order Summary</h3></div>
+            <div class="card-body">
+                <table class="table">
+                    <tr><td class="text-muted">Table</td><td>{{order.tableNumber}}</td></tr>
+                    <tr><td class="text-muted">Waiter</td><td>{{order.waiterName}}</td></tr>
+                    <tr><td class="text-muted">Time</td><td>{{order.createdAt | date:'MMM d, h:mm a'}}</td></tr>
+                </table>
+                <table class="table" style="margin-top:8px;">
+                    <thead><tr><th>Item</th><th>Qty</th><th>Total</th></tr></thead>
+                    <tbody>
+                        <tr ng-repeat="item in order.items">
+                            <td>
+                                {{item.productName}}
+                                <span ng-if="item.hasServiceCharge" class="status status-pending" style="font-size:10px;padding:1px 5px;vertical-align:middle;" title="Service Charge {{item.serviceChargePercent}}%">SC</span>
+                            </td>
+                            <td>{{item.quantity}}</td>
+                            <td>Rs. {{item.lineTotal | number:2}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div ng-if="hasServiceChargeItems()" style="font-size:11px;color:#888;margin-top:4px;">
+                    <span class="status status-pending" style="font-size:10px;padding:1px 5px;">SC</span> = Service Charge applicable
+                </div>
+            </div>
+        </div>
+
+        <!-- Bill -->
+        <div class="card" style="flex:1;min-width:280px;">
+            <div class="card-header"><h3>Bill</h3></div>
+            <div class="card-body">
+
+                <!-- Generate bill form (before bill exists) -->
+                <div ng-if="!bill">
+                    <div class="form-group" ng-if="user.role === 'Admin'">
+                        <label>Discount (%)</label>
+                        <input type="number" class="form-control" ng-model="discountForm.percent" min="0" max="100" placeholder="0">
+                    </div>
+                    <button class="btn btn-primary" ng-click="generateBill()" style="width:100%">
+                        <i class="fa fa-file-text"></i> Generate Bill
+                    </button>
+                </div>
+
+                <!-- Bill details -->
+                <div ng-if="bill">
+                    <table class="table">
+                        <tr ng-if="bill.creditCustomerName"><td class="text-muted">Customer</td><td><strong>{{bill.creditCustomerName}}</strong> <span class="status status-pending">Credit</span></td></tr>
+                        <tr><td class="text-muted">Sub Total</td><td class="text-right">Rs. {{bill.subTotal | number:2}}</td></tr>
+                        <tr ng-if="bill.serviceChargeTotal > 0"><td class="text-muted">Service Charge</td><td class="text-right">Rs. {{bill.serviceChargeTotal | number:2}}</td></tr>
+                        <tr ng-if="bill.discountAmount > 0"><td class="text-muted">Discount ({{bill.discountPercent}}%)</td><td class="text-right" style="color:#e74c3c">- Rs. {{bill.discountAmount | number:2}}</td></tr>
+                        <tr style="border-top:2px solid #eee;font-weight:bold;"><td>Total</td><td class="text-right">Rs. {{bill.totalAmount | number:2}}</td></tr>
+                        <tr ng-if="bill.paidAmount > 0"><td class="text-muted">Paid</td><td class="text-right" style="color:#27ae60">Rs. {{bill.paidAmount | number:2}}</td></tr>
+                        <tr ng-if="bill.balanceDue > 0"><td><strong>Balance Due</strong></td><td class="text-right"><strong style="color:#e74c3c">Rs. {{bill.balanceDue | number:2}}</strong></td></tr>
+                    </table>
+
+                    <!-- Discount update (Admin only) -->
+                    <div ng-if="user.role === 'Admin' && bill.status !== 'Paid'" style="display:flex;gap:8px;margin-top:8px;">
+                        <input type="number" class="form-control" ng-model="discountForm.percent" placeholder="Discount %" min="0" max="100" style="flex:1">
+                        <button class="btn btn-outline btn-sm" ng-click="applyDiscount()">Apply Discount</button>
+                    </div>
+
+                    <!-- Add payment button -->
+                    <button class="btn btn-success" ng-click="openPayment()" style="width:100%;margin-top:12px;" ng-if="bill.balanceDue > 0">
+                        <i class="fa fa-plus"></i> Add Payment
+                    </button>
+                    <div ng-if="bill.status === 'Paid'" style="display:flex;gap:8px;margin-top:8px;align-items:center;">
+                        <div class="text-center" style="flex:1;padding:12px;background:#d5f5e3;border-radius:6px;color:#1e8449;">
+                            <i class="fa fa-check-circle"></i> <strong>Fully Paid</strong>
+                        </div>
+                        <button class="btn btn-outline btn-sm" ng-click="printBill()" style="white-space:nowrap;">
+                            <i class="fa fa-print"></i> Print
+                        </button>
+                    </div>
+                    <!-- Print button for non-paid bills too -->
+                    <button class="btn btn-outline btn-sm" ng-click="printBill()" ng-if="bill && bill.status !== 'Paid'" style="width:100%;margin-top:8px;">
+                        <i class="fa fa-print"></i> Print Bill
+                    </button>
+
+                    <!-- Payment history -->
+                    <div ng-if="bill.payments.length > 0" style="margin-top:16px;">
+                        <strong>Payments</strong>
+                        <table class="table" style="margin-top:6px;">
+                            <thead><tr><th>Method</th><th>Amount</th><th>Reference</th><th>Time</th></tr></thead>
+                            <tbody>
+                                <tr ng-repeat="p in bill.payments">
+                                    <td>{{p.paymentMethod}}</td>
+                                    <td>Rs. {{p.amount | number:2}}</td>
+                                    <td>{{p.reference || '-'}}</td>
+                                    <td>{{p.paidAt | date:'h:mm a'}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal-overlay" ng-if="showPaymentModal" ng-click="closePayment()">
+        <div class="modal-content" ng-click="$event.stopPropagation()">
+            <div class="modal-header"><h3>Add Payment</h3><button class="modal-close" ng-click="closePayment()">&times;</button></div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <select class="form-control" ng-model="paymentForm.paymentMethod">
+                        <option ng-repeat="m in paymentMethods" value="{{m}}">{{m}}</option>
+                    </select>
+                </div>
+                <div class="form-group" ng-if="paymentForm.paymentMethod === 'Credit'">
+                    <label>Customer *</label>
+                    <select class="form-control" ng-model="paymentForm.creditCustomerId">
+                        <option value="">â€” Select Customer â€”</option>
+                        <option ng-repeat="c in customers" value="{{c.id}}">{{c.name}} (Balance: Rs. {{c.balance | number:2}})</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Amount (Rs.)</label>
+                    <input type="number" class="form-control" ng-model="paymentForm.amount" min="0.01" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Reference / Note</label>
+                    <input class="form-control" ng-model="paymentForm.reference" placeholder="Card last 4 digits, etc.">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" ng-click="closePayment()">Cancel</button>
+                <button class="btn btn-success" ng-click="addPayment()"><i class="fa fa-check"></i> Confirm Payment</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+

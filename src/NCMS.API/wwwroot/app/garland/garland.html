@@ -1,0 +1,304 @@
+<div>
+    <!-- Tab bar -->
+    <div style="display:flex;gap:0;margin-bottom:20px;border-bottom:2px solid #e0e0e0;">
+        <button ng-click="tab='girls'"
+            style="padding:10px 24px;border:none;background:none;cursor:pointer;font-size:14px;font-weight:600;border-bottom:3px solid transparent;margin-bottom:-2px;"
+            ng-style="tab==='girls' ? {'border-bottom-color':'#2196F3','color':'#2196F3'} : {'color':'#666'}">
+            <i class="fa fa-female"></i> Girls
+        </button>
+        <button ng-click="tab='history';loadHistory()"
+            style="padding:10px 24px;border:none;background:none;cursor:pointer;font-size:14px;font-weight:600;border-bottom:3px solid transparent;margin-bottom:-2px;"
+            ng-style="tab==='history' ? {'border-bottom-color':'#2196F3','color':'#2196F3'} : {'color':'#666'}">
+            <i class="fa fa-history"></i> History
+        </button>
+        <button ng-click="tab='payments';loadPayments()"
+            style="padding:10px 24px;border:none;background:none;cursor:pointer;font-size:14px;font-weight:600;border-bottom:3px solid transparent;margin-bottom:-2px;"
+            ng-style="tab==='payments' ? {'border-bottom-color':'#e91e63','color':'#e91e63'} : {'color':'#666'}">
+            <i class="fa fa-money"></i> Paid History
+        </button>
+    </div>
+
+    <!-- ===== GIRLS TAB ===== -->
+    <div ng-if="tab==='girls'">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fa fa-diamond"></i> Garland &amp; Crown</h3>
+            </div>
+            <div class="card-body">
+                <div ng-if="loading" class="text-muted" style="padding:20px;">Loading...</div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;" ng-if="!loading">
+                    <div ng-repeat="g in girls"
+                        ng-click="selectGirl(g)"
+                        style="background:#fff;border:2px solid #e0e0e0;border-radius:10px;padding:16px 12px;cursor:pointer;text-align:center;position:relative;">
+                        <!-- Highlight selected -->
+                        <div ng-if="selected && selected.id===g.id"
+                            style="position:absolute;top:0;left:0;right:0;bottom:0;border:2px solid #2196F3;border-radius:10px;pointer-events:none;"></div>
+                        <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#f48fb1,#ce93d8);display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:20px;color:#fff;">
+                            <i class="fa fa-female"></i>
+                        </div>
+                        <div style="font-weight:600;font-size:14px;margin-bottom:6px;">{{g.name}}</div>
+                        <div style="font-size:11px;color:#888;">Earned: <strong>Rs. {{g.totalEarned | number:2}}</strong></div>
+                        <div style="font-size:11px;color:#43a047;">Paid: Rs. {{g.totalPaid | number:2}}</div>
+                        <div style="font-size:12px;font-weight:700;margin-top:4px;"
+                            ng-style="g.balance > 0 ? {'color':'#e53935'} : {'color':'#888'}">
+                            Balance: Rs. {{g.balance | number:2}}
+                        </div>
+                        <!-- Pay Commission button -->
+                        <button class="btn btn-sm" ng-click="openPayModal(g, $event)"
+                            style="margin-top:8px;background:#e91e63;color:#fff;font-size:11px;padding:4px 10px;border:none;border-radius:4px;"
+                            ng-disabled="g.balance <= 0">
+                            <i class="fa fa-money"></i> Pay Commission
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Entry Panel -->
+        <div class="card" ng-if="selected" style="margin-top:20px;">
+            <div class="card-header" style="background:linear-gradient(135deg,#f48fb1,#ce93d8);">
+                <h3 style="color:#fff;"><i class="fa fa-female"></i> {{selected.name}}</h3>
+                <button class="btn btn-sm" ng-click="closePanel()" style="background:rgba(255,255,255,0.3);color:#fff;border:none;">
+                    <i class="fa fa-times"></i> Close
+                </button>
+            </div>
+            <div class="card-body">
+                <!-- Commission % — uses entry object to avoid ng-if child scope issue -->
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:12px;background:#f9f9f9;border-radius:8px;">
+                    <label style="font-weight:600;font-size:13px;color:#555;white-space:nowrap;">Commission %</label>
+                    <input type="number" class="form-control" ng-model="entry.commissionPct"
+                        min="0" max="100" step="0.5" style="width:100px;">
+                    <span class="text-muted" style="font-size:12px;">Applied to all items</span>
+                </div>
+
+                <!-- Product rows -->
+                <div ng-repeat="row in items"
+                    style="display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:10px;background:#fafafa;border-radius:8px;border:1px solid #eee;">
+                    <div style="flex:1;">
+                        <select class="form-control" ng-model="row.productId"
+                            ng-options="p.id as p.name + ' — Rs.' + p.price for p in products">
+                            <option value="">— Select product —</option>
+                        </select>
+                    </div>
+                    <div style="width:90px;">
+                        <input type="number" class="form-control" ng-model="row.quantity"
+                            min="0.001" step="0.001" placeholder="Qty">
+                    </div>
+                    <div style="width:100px;text-align:right;">
+                        <div style="font-size:11px;color:#888;">Value</div>
+                        <div style="font-weight:600;font-size:13px;">Rs. {{rowValue(row) | number:2}}</div>
+                    </div>
+                    <div style="width:110px;text-align:right;">
+                        <div style="font-size:11px;color:#e91e63;">Commission</div>
+                        <div style="font-weight:700;color:#e91e63;font-size:13px;">Rs. {{rowCommission(row) | number:2}}</div>
+                    </div>
+                    <button class="btn btn-danger btn-sm" ng-click="removeRow($index)" ng-if="items.length > 1">
+                        <i class="fa fa-trash"></i>
+                    </button>
+                </div>
+
+                <button class="btn btn-outline btn-sm" ng-click="addRow()" style="margin-bottom:16px;">
+                    <i class="fa fa-plus"></i> Add Row
+                </button>
+
+                <!-- Totals bar -->
+                <div style="display:flex;gap:16px;padding:14px;background:#f3e5f5;border-radius:8px;margin-bottom:16px;">
+                    <div style="flex:1;text-align:center;">
+                        <div style="font-size:12px;color:#666;">Total Value</div>
+                        <div style="font-size:20px;font-weight:700;">Rs. {{grandValue() | number:2}}</div>
+                    </div>
+                    <div style="flex:1;text-align:center;">
+                        <div style="font-size:12px;color:#e91e63;">Commission Earned</div>
+                        <div style="font-size:20px;font-weight:700;color:#e91e63;">Rs. {{grandCommission() | number:2}}</div>
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:10px;justify-content:flex-end;">
+                    <button class="btn btn-outline" ng-click="closePanel()">Cancel</button>
+                    <button class="btn btn-primary" ng-click="save()" ng-disabled="saving">
+                        <i class="fa fa-check"></i> {{saving ? 'Saving...' : 'Finish & Save'}}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== HISTORY TAB ===== -->
+    <div ng-if="tab==='history'">
+        <div class="card">
+            <div class="card-header"><h3><i class="fa fa-history"></i> Garland History</h3></div>
+            <div class="card-body">
+                <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px;">
+                    <div>
+                        <label style="display:block;font-size:12px;color:#888;margin-bottom:4px;">Girl</label>
+                        <select class="form-control" ng-model="hFilters.girlId" style="min-width:140px;">
+                            <option value="">All Girls</option>
+                            <option ng-repeat="g in girls" value="{{g.id}}">{{g.name}}</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display:block;font-size:12px;color:#888;margin-bottom:4px;">From</label>
+                        <input type="date" class="form-control" ng-model="hFilters.from">
+                    </div>
+                    <div>
+                        <label style="display:block;font-size:12px;color:#888;margin-bottom:4px;">To</label>
+                        <input type="date" class="form-control" ng-model="hFilters.to">
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" ng-click="loadHistory()"><i class="fa fa-search"></i> Search</button>
+                        <button class="btn btn-outline" ng-click="clearHistory()" style="margin-left:6px;"><i class="fa fa-times"></i> Clear</button>
+                    </div>
+                </div>
+
+                <!-- Per-girl summary cards -->
+                <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px;" ng-if="historySummary.length">
+                    <div ng-repeat="s in historySummary"
+                        style="background:#fff;border:1px solid #eee;border-radius:8px;padding:12px 16px;min-width:160px;text-align:center;">
+                        <div style="font-weight:600;font-size:13px;">{{s.girlName}}</div>
+                        <div style="font-size:11px;color:#888;">Value: Rs. {{s.totalValue | number:2}}</div>
+                        <div style="font-size:13px;color:#e91e63;font-weight:700;">Commission: Rs. {{s.totalCommission | number:2}}</div>
+                    </div>
+                </div>
+
+                <div ng-if="historyLoading" class="text-muted" style="padding:20px;">Loading...</div>
+                <div ng-if="!historyLoading && historyEntries.length === 0" class="text-muted" style="padding:20px;">No entries found.</div>
+                <table class="table" ng-if="!historyLoading && historyEntries.length > 0">
+                    <thead>
+                        <tr>
+                            <th>Date / Time</th><th>Girl</th><th>Product</th>
+                            <th>Qty</th><th>Unit Price</th><th>Total Value</th>
+                            <th>Comm %</th><th>Commission</th><th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="e in historyEntries">
+                            <td style="font-size:12px;white-space:nowrap;">{{e.createdAt | date:'dd/MM/yyyy HH:mm'}}</td>
+                            <td><strong>{{e.girlName}}</strong></td>
+                            <td>{{e.productName}}</td>
+                            <td>{{e.quantity | number:3}}</td>
+                            <td>Rs. {{e.unitPrice | number:2}}</td>
+                            <td>Rs. {{e.totalValue | number:2}}</td>
+                            <td><span class="status status-open" style="font-size:11px;">{{e.commissionPercent | number:1}}%</span></td>
+                            <td style="font-weight:700;color:#e91e63;">Rs. {{e.commissionEarned | number:2}}</td>
+                            <td>
+                                <button class="btn btn-danger btn-sm" ng-click="deleteEntry(e)">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== PAID HISTORY TAB ===== -->
+    <div ng-if="tab==='payments'">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fa fa-money"></i> Commission Payment History</h3>
+            </div>
+            <div class="card-body">
+                <!-- Filter -->
+                <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px;">
+                    <div>
+                        <label style="display:block;font-size:12px;color:#888;margin-bottom:4px;">Girl</label>
+                        <select class="form-control" ng-model="pFilters.girlId" style="min-width:160px;">
+                            <option value="">All Girls</option>
+                            <option ng-repeat="g in girls" value="{{g.id}}">{{g.name}}</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" ng-click="loadPayments()"><i class="fa fa-search"></i> Search</button>
+                        <button class="btn btn-outline" ng-click="clearPayments()" style="margin-left:6px;"><i class="fa fa-times"></i> Clear</button>
+                    </div>
+                </div>
+
+                <!-- Summary badge -->
+                <div ng-if="payments.length" style="margin-bottom:14px;">
+                    <span class="status status-active" style="font-size:12px;">{{payments.length}} payments</span>
+                    <span class="status" style="font-size:12px;background:#e91e63;color:#fff;margin-left:6px;">
+                        Total: Rs. {{paymentTotal() | number:2}}
+                    </span>
+                </div>
+
+                <div ng-if="paymentsLoading" class="text-muted" style="padding:20px;">Loading...</div>
+                <div ng-if="!paymentsLoading && payments.length === 0" class="text-muted" style="padding:20px;">No payment records found.</div>
+
+                <table class="table" ng-if="!paymentsLoading && payments.length > 0">
+                    <thead>
+                        <tr>
+                            <th>Date / Time</th>
+                            <th>Girl</th>
+                            <th>Amount</th>
+                            <th>Notes</th>
+                            <th>Paid By</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="p in payments">
+                            <td style="white-space:nowrap;font-size:13px;">{{p.paidAt | date:'dd/MM/yyyy HH:mm'}}</td>
+                            <td><strong>{{p.girlName}}</strong></td>
+                            <td style="font-weight:700;color:#e91e63;">Rs. {{p.amount | number:2}}</td>
+                            <td class="text-muted">{{p.notes || '—'}}</td>
+                            <td class="text-muted" style="font-size:12px;">{{p.paidBy}}</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr style="font-weight:700;background:#fce4ec;">
+                            <td colspan="2" style="text-align:right;padding-right:12px;">Total</td>
+                            <td style="color:#e91e63;">Rs. {{paymentTotal() | number:2}}</td>
+                            <td colspan="2"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== PAY COMMISSION MODAL ===== -->
+    <div class="modal-overlay" ng-if="payModal.show" ng-click="closePayModal()">
+        <div class="modal-content" ng-click="$event.stopPropagation()" style="max-width:420px;">
+            <div class="modal-header" style="background:linear-gradient(135deg,#e91e63,#c2185b);">
+                <h3 style="color:#fff;"><i class="fa fa-money"></i> Pay Commission</h3>
+                <button class="modal-close" ng-click="closePayModal()" style="color:#fff;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Girl summary -->
+                <div style="background:#f9f9f9;border-radius:8px;padding:14px;margin-bottom:16px;text-align:center;">
+                    <div style="font-size:18px;font-weight:700;">{{payModal.girl.name}}</div>
+                    <div style="display:flex;justify-content:space-around;margin-top:10px;">
+                        <div>
+                            <div style="font-size:11px;color:#888;">Total Earned</div>
+                            <div style="font-size:16px;font-weight:700;color:#e91e63;">Rs. {{payModal.girl.totalEarned | number:2}}</div>
+                        </div>
+                        <div>
+                            <div style="font-size:11px;color:#888;">Already Paid</div>
+                            <div style="font-size:16px;font-weight:700;color:#43a047;">Rs. {{payModal.girl.totalPaid | number:2}}</div>
+                        </div>
+                        <div>
+                            <div style="font-size:11px;color:#888;">Balance</div>
+                            <div style="font-size:16px;font-weight:700;color:#e53935;">Rs. {{payModal.girl.balance | number:2}}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Amount to Pay (Rs.)</label>
+                    <input type="number" class="form-control" ng-model="payModal.amount"
+                        min="0.01" step="0.01" placeholder="Enter amount">
+                </div>
+                <div class="form-group">
+                    <label>Notes <span class="text-muted">(optional)</span></label>
+                    <input type="text" class="form-control" ng-model="payModal.notes" placeholder="e.g. Cash payment">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" ng-click="closePayModal()">Cancel</button>
+                <button class="btn btn-primary" ng-click="payCommission()"
+                    style="background:#e91e63;border-color:#e91e63;">
+                    <i class="fa fa-check"></i> Confirm Payment
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

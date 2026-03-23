@@ -1,0 +1,125 @@
+<div>
+    <!-- Header -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <h2 style="margin:0;"><i class="fa fa-moon-o" style="color:#5c6bc0;margin-right:8px;"></i> Day End Summary</h2>
+        <div style="display:flex;gap:10px;align-items:center;">
+            <input type="date" class="form-control" ng-model="selectedDate" style="width:160px;">
+            <button class="btn btn-primary" ng-click="load()" ng-disabled="loading">
+                <i class="fa" ng-class="loading ? 'fa-spinner fa-spin' : 'fa-search'"></i> Load
+            </button>
+        </div>
+    </div>
+
+    <div ng-if="data">
+
+        <!-- Open Bills Alert -->
+        <div ng-if="data.openBills.length > 0" style="background:#fff3e0;border:1px solid #ffb74d;border-radius:8px;padding:14px 18px;margin-bottom:20px;">
+            <p style="font-weight:700;color:#e65100;margin:0 0 10px;font-size:15px;">
+                <i class="fa fa-exclamation-triangle"></i> {{data.openBills.length}} Unfinished Bill{{data.openBills.length > 1 ? 's' : ''}} — Please settle before closing!
+            </p>
+            <table class="table" style="margin:0;background:#fff;border-radius:6px;">
+                <thead>
+                    <tr><th>Type</th><th>Bill No</th><th>Details</th><th>Total</th><th>Balance Due</th><th></th></tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="b in data.openBills">
+                        <td><span class="status status-open" style="font-size:11px;">{{b.type}}</span></td>
+                        <td><strong>{{b.billNumber}}</strong></td>
+                        <td class="text-muted" style="font-size:12px;">{{b.notes || '-'}}</td>
+                        <td>Rs. {{b.total | number:2}}</td>
+                        <td><strong style="color:#e74c3c;">Rs. {{b.balanceDue | number:2}}</strong></td>
+                        <td>
+                            <button class="btn btn-warning btn-sm" ng-click="goToBill(b)">
+                                <i class="fa fa-arrow-right"></i> Finish
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- All clear badge -->
+        <div ng-if="data.openBills.length === 0" style="background:#d5f5e3;border:1px solid #a9dfbf;border-radius:8px;padding:12px 18px;margin-bottom:20px;display:flex;align-items:center;gap:10px;">
+            <i class="fa fa-check-circle" style="color:#1e8449;font-size:22px;"></i>
+            <span style="font-weight:600;color:#1e8449;">All bills settled — ready to close the day!</span>
+        </div>
+
+        <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;">
+
+            <!-- Bill Type Summary -->
+            <div class="card" style="flex:2;min-width:340px;">
+                <div class="card-header"><h3><i class="fa fa-bar-chart"></i> Revenue by Bill Type</h3></div>
+                <div class="card-body" style="padding:0;">
+                    <table class="table" style="margin:0;">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th style="text-align:center;">Count</th>
+                                <th style="text-align:right;">Total</th>
+                                <th style="text-align:right;">Collected</th>
+                                <th style="text-align:right;">Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="row in data.summary" ng-if="row.count > 0">
+                                <td><span class="status" ng-class="typeClass(row.type)" style="font-size:11px;">{{row.type}}</span></td>
+                                <td style="text-align:center;">{{row.count}}</td>
+                                <td style="text-align:right;">Rs. {{row.total | number:2}}</td>
+                                <td style="text-align:right;color:#27ae60;">Rs. {{row.paid | number:2}}</td>
+                                <td style="text-align:right;" ng-style="row.balance > 0 ? {color:'#e74c3c',fontWeight:'bold'} : {}">
+                                    Rs. {{row.balance | number:2}}
+                                </td>
+                            </tr>
+                            <tr ng-if="grandTotal() === 0">
+                                <td colspan="5" class="text-center text-muted" style="padding:16px;">No bills for this date.</td>
+                            </tr>
+                        </tbody>
+                        <tfoot style="border-top:2px solid #e3e8f0;">
+                            <tr style="font-weight:bold;background:#f8faff;">
+                                <td>Grand Total</td>
+                                <td style="text-align:center;">{{data.summary[0].count + data.summary[1].count + data.summary[2].count + data.summary[3].count}}</td>
+                                <td style="text-align:right;">Rs. {{grandTotal() | number:2}}</td>
+                                <td style="text-align:right;color:#27ae60;">Rs. {{data.totalRevenue | number:2}}</td>
+                                <td style="text-align:right;" ng-style="grandBalance() > 0 ? {color:'#e74c3c'} : {color:'#27ae60'}">
+                                    Rs. {{grandBalance() | number:2}}
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Payment Method Breakdown -->
+            <div class="card" style="flex:1;min-width:220px;">
+                <div class="card-header"><h3><i class="fa fa-money"></i> By Payment Method</h3></div>
+                <div class="card-body" style="padding:0;">
+                    <table class="table" style="margin:0;">
+                        <tbody>
+                            <tr ng-repeat="p in data.paymentBreakdown">
+                                <td>
+                                    <i class="fa fa-circle" style="font-size:8px;margin-right:6px;color:#5c6bc0;"></i>
+                                    {{p.method}}
+                                </td>
+                                <td style="text-align:right;font-weight:600;">Rs. {{p.amount | number:2}}</td>
+                            </tr>
+                            <tr ng-if="data.paymentBreakdown.length === 0">
+                                <td colspan="2" class="text-center text-muted" style="padding:16px;">No payments yet.</td>
+                            </tr>
+                        </tbody>
+                        <tfoot ng-if="data.paymentBreakdown.length > 0" style="border-top:2px solid #e3e8f0;">
+                            <tr style="font-weight:bold;background:#f8faff;">
+                                <td>Total Collected</td>
+                                <td style="text-align:right;color:#27ae60;">Rs. {{data.totalRevenue | number:2}}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <div ng-if="loading && !data" class="text-center text-muted" style="padding:40px;">
+        <i class="fa fa-spinner fa-spin fa-2x"></i><br>Loading summary...
+    </div>
+</div>

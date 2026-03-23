@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "NCMS API",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "src/NCMS.API/NCMS.API.csproj", "-c", "Release"],
+      "port": 5297
+    }
+  ]
+}

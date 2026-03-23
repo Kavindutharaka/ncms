@@ -1,0 +1,50 @@
+<div>
+    <div class="card">
+        <div class="card-header">
+            <h3>Users</h3>
+            <button class="btn btn-primary btn-sm" ng-click="openNew()"><i class="fa fa-plus"></i> Add User</button>
+        </div>
+        <div class="card-body">
+            <table class="table">
+                <thead>
+                    <tr><th>Username</th><th>Full Name</th><th>Role</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="u in users">
+                        <td><strong>{{u.username}}</strong></td>
+                        <td>{{u.fullName}}</td>
+                        <td><span class="status" ng-class="roleClass(u.role)">{{u.role}}</span></td>
+                        <td><span class="status" ng-class="u.isActive ? 'status-active' : 'status-cancelled'">{{u.isActive ? 'Active' : 'Inactive'}}</span></td>
+                        <td class="text-right">
+                            <button class="btn btn-outline btn-sm" ng-click="openEdit(u)"><i class="fa fa-edit"></i></button>
+                            <button class="btn btn-danger btn-sm" ng-click="remove(u)"><i class="fa fa-trash"></i></button>
+                        </td>
+                    </tr>
+                    <tr ng-if="users.length === 0"><td colspan="5" class="text-center text-muted">No users found</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div class="modal-overlay" ng-if="showModal" ng-click="close()">
+        <div class="modal-content" ng-click="$event.stopPropagation()">
+            <div class="modal-header"><h3>{{editing ? 'Edit' : 'New'}} User</h3><button class="modal-close" ng-click="close()">&times;</button></div>
+            <div class="modal-body">
+                <div class="form-group"><label>Username</label><input class="form-control" ng-model="form.username" required ng-disabled="editing"></div>
+                <div class="form-group">
+                    <label>Password <span class="text-muted" ng-if="editing">(leave blank to keep current)</span></label>
+                    <input type="password" class="form-control" ng-model="form.password" ng-required="!editing">
+                </div>
+                <div class="form-group"><label>Full Name</label><input class="form-control" ng-model="form.fullName" required></div>
+                <div class="form-group">
+                    <label>Role</label>
+                    <select class="form-control" ng-model="form.role" required>
+                        <option ng-repeat="r in roles" value="{{r}}">{{r}}</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-outline" ng-click="close()">Cancel</button><button class="btn btn-primary" ng-click="save()">Save</button></div>
+        </div>
+    </div>
+</div>

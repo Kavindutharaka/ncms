@@ -1,0 +1,165 @@
+<div>
+    <div class="card">
+        <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;">
+            <h3><i class="fa fa-gift"></i> Packages</h3>
+            <button class="btn btn-primary btn-sm" ng-click="openNew()">
+                <i class="fa fa-plus"></i> New Package
+            </button>
+        </div>
+        <div class="card-body">
+            <div ng-if="loading" class="text-muted" style="padding:20px;">Loading...</div>
+
+            <!-- Package cards grid -->
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;" ng-if="!loading && !selected">
+                <div ng-repeat="pkg in packages"
+                     ng-click="selectPackage(pkg)"
+                     style="border:1px solid #e0e0e0;border-radius:8px;padding:16px;cursor:pointer;transition:box-shadow .2s;"
+                     ng-style="{'opacity': pkg.isActive ? 1 : 0.5}"
+                     onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,.12)'"
+                     onmouseout="this.style.boxShadow='none'">
+                    <div style="font-weight:700;font-size:15px;margin-bottom:6px;">{{pkg.name}}</div>
+                    <div style="font-size:18px;color:#2196F3;font-weight:700;margin-bottom:8px;">Rs. {{pkg.price | number:2}}</div>
+                    <div style="font-size:12px;color:#666;margin-bottom:10px;">
+                        <span ng-repeat="item in pkg.items">
+                            <span style="background:#e3f2fd;color:#1565c0;border-radius:3px;padding:2px 6px;margin:2px;display:inline-block;font-size:11px;">
+                                {{item.productName}}
+                                <span ng-if="item.isOptional" style="color:#9c27b0;">(opt)</span>
+                            </span>
+                        </span>
+                        <span ng-if="!pkg.items.length" style="color:#aaa;">No items yet</span>
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                        <button class="btn btn-sm" ng-click="openEdit(pkg, $event)"
+                                style="background:#fff3e0;color:#e65100;border:1px solid #ffcc80;font-size:11px;">
+                            <i class="fa fa-pencil"></i> Edit
+                        </button>
+                        <button class="btn btn-sm" ng-click="toggleActive(pkg, $event)"
+                                ng-style="pkg.isActive ? {background:'#fce4ec',color:'#c62828',border:'1px solid #ef9a9a'} : {background:'#e8f5e9',color:'#2e7d32',border:'1px solid #a5d6a7'}"
+                                style="font-size:11px;">
+                            <i class="fa" ng-class="pkg.isActive ? 'fa-ban' : 'fa-check'"></i>
+                            {{pkg.isActive ? 'Deactivate' : 'Activate'}}
+                        </button>
+                    </div>
+                </div>
+
+                <div ng-if="!packages.length" style="grid-column:1/-1;text-align:center;color:#aaa;padding:40px;">
+                    No packages yet. Click <strong>New Package</strong> to create one.
+                </div>
+            </div>
+
+            <!-- ===== ITEM MANAGEMENT PANEL ===== -->
+            <div ng-if="selected" style="animation:fadeIn .2s;">
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+                    <button class="btn btn-sm" ng-click="closePanel()"
+                            style="background:#f5f5f5;color:#333;border:1px solid #ddd;">
+                        <i class="fa fa-arrow-left"></i> Back
+                    </button>
+                    <h4 style="margin:0;font-size:17px;">
+                        <strong>{{selected.name}}</strong>
+                        <span style="font-size:14px;color:#2196F3;margin-left:8px;">Rs. {{selected.price | number:2}}</span>
+                    </h4>
+                </div>
+
+                <!-- Existing items table -->
+                <div style="margin-bottom:20px;">
+                    <table class="table table-sm" style="font-size:13px;" ng-if="selected.items.length">
+                        <thead>
+                            <tr style="background:#f5f5f5;">
+                                <th>Product</th>
+                                <th style="text-align:center;">Qty</th>
+                                <th style="text-align:center;">Unit Price</th>
+                                <th style="text-align:center;">Type</th>
+                                <th style="text-align:center;"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="item in selected.items">
+                                <td>{{item.productName}}</td>
+                                <td style="text-align:center;">{{item.quantity | number:2}}</td>
+                                <td style="text-align:center;">{{item.productPrice | number:2}}</td>
+                                <td style="text-align:center;">
+                                    <span ng-if="!item.isOptional" style="background:#e8f5e9;color:#2e7d32;border-radius:10px;padding:2px 8px;font-size:11px;">Required</span>
+                                    <span ng-if="item.isOptional && !item.selectionGroup" style="background:#e8eaf6;color:#3949ab;border-radius:10px;padding:2px 8px;font-size:11px;">Optional</span>
+                                    <span ng-if="item.isOptional && item.selectionGroup" style="background:#f3e5f5;color:#7b1fa2;border-radius:10px;padding:2px 8px;font-size:11px;">
+                                        <i class="fa fa-list-ul"></i> {{item.selectionGroup}}
+                                    </span>
+                                </td>
+                                <td style="text-align:center;">
+                                    <button class="btn btn-sm" ng-click="removeItem(item)"
+                                            style="background:#fce4ec;color:#c62828;border:1px solid #ef9a9a;font-size:11px;">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div ng-if="!selected.items.length" class="text-muted" style="padding:10px 0;">
+                        No products in this package yet.
+                    </div>
+                </div>
+
+                <!-- Add item form -->
+                <div style="background:#f9f9f9;border:1px solid #e0e0e0;border-radius:6px;padding:14px;">
+                    <div style="font-weight:600;margin-bottom:10px;font-size:13px;color:#444;">Add Product</div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+                        <div style="flex:2;min-width:160px;">
+                            <label style="font-size:12px;color:#666;">Product</label>
+                            <select class="form-control form-control-sm" ng-model="addItemForm.productId">
+                                <option value="">— select —</option>
+                                <option ng-repeat="p in products" value="{{p.id}}">{{p.name}} (Rs.{{p.price | number:2}})</option>
+                            </select>
+                        </div>
+                        <div style="width:80px;">
+                            <label style="font-size:12px;color:#666;">Qty</label>
+                            <input type="number" class="form-control form-control-sm" ng-model="addItemForm.quantity" min="0.01" step="0.01" />
+                        </div>
+                        <div style="width:100px;">
+                            <label style="font-size:12px;color:#666;">Type</label>
+                            <select class="form-control form-control-sm" ng-model="addItemForm.isOptional">
+                                <option value="false">Required</option>
+                                <option value="true">Optional</option>
+                            </select>
+                        </div>
+                        <div style="width:130px;" ng-if="addItemForm.isOptional === 'true' || addItemForm.isOptional === true">
+                            <label style="font-size:12px;color:#666;">Group Name <small style="color:#aaa;">(opt)</small></label>
+                            <input type="text" class="form-control form-control-sm" ng-model="addItemForm.selectionGroup" placeholder="e.g. Drink" />
+                        </div>
+                        <div>
+                            <button class="btn btn-primary btn-sm" ng-click="addItem()">
+                                <i class="fa fa-plus"></i> Add
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Package Create/Edit Modal -->
+    <div ng-if="pkgModal.show" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:1050;display:flex;align-items:center;justify-content:center;">
+        <div style="background:#fff;border-radius:8px;padding:24px;width:360px;max-width:95vw;" ng-click="$event.stopPropagation()">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                <h5 style="margin:0;">{{pkgModal.editing ? 'Edit Package' : 'New Package'}}</h5>
+                <button class="btn btn-sm" ng-click="closePkgModal()" style="background:none;border:none;font-size:18px;color:#999;">&times;</button>
+            </div>
+            <div style="margin-bottom:12px;">
+                <label style="font-size:13px;font-weight:600;">Package Name</label>
+                <input type="text" class="form-control" ng-model="pkgModal.form.name" placeholder="e.g. Happy Hour Package" />
+            </div>
+            <div style="margin-bottom:16px;">
+                <label style="font-size:13px;font-weight:600;">Price (Rs.)</label>
+                <input type="number" class="form-control" ng-model="pkgModal.form.price" min="0" step="0.01" />
+            </div>
+            <div ng-if="pkgModal.editing" style="margin-bottom:16px;">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                    <input type="checkbox" ng-model="pkgModal.form.isActive" />
+                    <span style="font-size:13px;">Active</span>
+                </label>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+                <button class="btn btn-secondary btn-sm" ng-click="closePkgModal()">Cancel</button>
+                <button class="btn btn-primary btn-sm" ng-click="savePkg()">Save</button>
+            </div>
+        </div>
+    </div>
+</div>

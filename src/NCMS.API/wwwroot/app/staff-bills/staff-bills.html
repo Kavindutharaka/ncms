@@ -1,0 +1,29 @@
+<div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h2><i class="fa fa-id-card"></i> Staff Bills</h2>
+        <button class="btn btn-primary btn-sm" ng-click="openNew()"><i class="fa fa-plus"></i> New Staff Bill</button>
+    </div>
+    <div class="card">
+        <div class="card-body">
+            <table class="table">
+                <thead><tr><th>Bill No</th><th>Staff</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Date</th><th></th></tr></thead>
+                <tbody>
+                    <tr ng-repeat="b in bills">
+                        <td><strong>{{b.billNumber}}</strong></td>
+                        <td>{{b.staffName}}</td>
+                        <td>Rs. {{b.total | number:2}}</td>
+                        <td>Rs. {{b.paidAmount | number:2}}</td>
+                        <td>
+                            <span ng-if="b.balanceDue > 0" style="color:#e74c3c;font-weight:bold;">Rs. {{b.balanceDue | number:2}}</span>
+                            <span ng-if="b.balanceDue <= 0" style="color:#27ae60;">&#10003;</span>
+                        </td>
+                        <td><span class="status" ng-class="statusClass(b.status)">{{b.status}}</span></td>
+                        <td>{{b.createdAt | date:'MMM d, h:mm a'}}</td>
+                        <td><button class="btn btn-outline btn-sm" ng-click="open(b)"><i class="fa fa-eye"></i></button></td>
+                    </tr>
+                    <tr ng-if="bills.length === 0"><td colspan="8" class="text-center text-muted" style="padding:20px;">No staff bills yet</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,74 @@
+<div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h2>Customers</h2>
+        <button class="btn btn-primary btn-sm" ng-click="openAdd()" ng-if="user.role === 'Admin'">
+            <i class="fa fa-plus"></i> Add Customer
+        </button>
+    </div>
+
+    <!-- Add Customer Form -->
+    <div class="card" style="margin-bottom:16px;" ng-if="showAdd">
+        <div class="card-header"><h3>New Customer</h3></div>
+        <div class="card-body">
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                <div class="form-group" style="flex:1;min-width:160px;">
+                    <label>Name *</label>
+                    <input class="form-control" ng-model="form.name" placeholder="Full name">
+                </div>
+                <div class="form-group" style="flex:1;min-width:140px;">
+                    <label>Phone</label>
+                    <input class="form-control" ng-model="form.phone" placeholder="Phone">
+                </div>
+                <div class="form-group" style="flex:1;min-width:160px;">
+                    <label>Email</label>
+                    <input class="form-control" ng-model="form.email" placeholder="Email">
+                </div>
+            </div>
+            <div style="text-align:right;margin-top:8px;">
+                <button class="btn btn-outline btn-sm" ng-click="cancelAdd()" style="margin-right:8px;">Cancel</button>
+                <button class="btn btn-primary btn-sm" ng-click="save()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customers Table -->
+    <div class="card">
+        <div class="card-body">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th class="text-right">Credit</th>
+                        <th class="text-right">Settled</th>
+                        <th class="text-right">Balance Due</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="c in customers">
+                        <td><strong>{{c.name}}</strong></td>
+                        <td>{{c.phone || '-'}}</td>
+                        <td>{{c.email || '-'}}</td>
+                        <td class="text-right">Rs. {{c.totalCredit | number:2}}</td>
+                        <td class="text-right" style="color:#27ae60;">Rs. {{c.totalSettled | number:2}}</td>
+                        <td class="text-right">
+                            <strong ng-style="{'color': c.balance > 0 ? '#e74c3c' : '#27ae60'}">
+                                Rs. {{c.balance | number:2}}
+                            </strong>
+                        </td>
+                        <td class="text-right">
+                            <button class="btn btn-outline btn-sm" ng-click="viewBalance(c)">
+                                <i class="fa fa-book"></i> Statement
+                            </button>
+                        </td>
+                    </tr>
+                    <tr ng-if="customers.length === 0">
+                        <td colspan="7" class="text-center text-muted">No customers yet</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

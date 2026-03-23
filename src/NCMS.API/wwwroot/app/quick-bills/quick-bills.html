@@ -1,0 +1,30 @@
+<div>
+    <div class="card">
+        <div class="card-header">
+            <h3>Quick Bills</h3>
+            <button class="btn btn-primary btn-sm" ng-click="openNew()"><i class="fa fa-plus"></i> New Bill</button>
+        </div>
+        <div class="card-body">
+            <table class="table">
+                <thead>
+                    <tr><th>Bill No</th><th>Notes</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Date</th><th></th></tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="b in bills">
+                        <td><strong>{{b.billNumber}}</strong></td>
+                        <td class="text-muted">{{b.notes || '-'}}</td>
+                        <td>Rs. {{b.total | number:2}}</td>
+                        <td>Rs. {{b.paidAmount | number:2}}</td>
+                        <td><strong ng-style="b.balanceDue > 0 ? {color:'#e74c3c'} : {}">Rs. {{b.balanceDue | number:2}}</strong></td>
+                        <td><span class="status" ng-class="statusClass(b.status)">{{b.status}}</span></td>
+                        <td class="text-muted">{{b.createdAt | date:'MMM d, h:mm a'}}</td>
+                        <td><button class="btn btn-outline btn-sm" ng-click="open(b)"><i class="fa fa-eye"></i></button></td>
+                    </tr>
+                    <tr ng-if="bills.length === 0">
+                        <td colspan="8" class="text-center text-muted" style="padding:20px;">No bills yet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

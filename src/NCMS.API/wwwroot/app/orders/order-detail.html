@@ -1,0 +1,221 @@
+<div ng-if="order">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <div>
+            <button class="btn btn-outline btn-sm" ng-click="goBack()"><i class="fa fa-arrow-left"></i> Orders</button>
+            <h3 style="display:inline;margin-left:12px;">Order {{order.orderNumber}}</h3>
+            <span class="status" ng-class="statusClass(order.status)" style="margin-left:8px;">{{order.status}}</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+            <button class="btn btn-outline btn-sm" ng-click="showDetails=!showDetails">
+                <i class="fa" ng-class="showDetails ? 'fa-chevron-up' : 'fa-info-circle'"></i> Details
+            </button>
+            <button class="btn btn-primary btn-sm" ng-click="sendToKitchen()" ng-show="order.status === 'Open'">
+                <i class="fa fa-fire"></i> Send to Kitchen
+            </button>
+            <button class="btn btn-success btn-sm" ng-click="goToBilling()" ng-show="order.status === 'Open' || order.status === 'Billed'">
+                <i class="fa fa-money"></i> Billing
+            </button>
+        </div>
+    </div>
+
+    <!-- Details Panel (collapsible) -->
+    <div class="card" style="margin-bottom:16px;" ng-show="showDetails">
+        <div class="card-header"><h3>Details</h3></div>
+        <div class="card-body">
+            <table class="table">
+                <tr><td class="text-muted">Table</td><td>{{order.tableNumber}}</td></tr>
+                <tr><td class="text-muted">Waiter</td><td>{{order.waiterName}}</td></tr>
+                <tr><td class="text-muted">Time</td><td>{{order.createdAt | date:'MMM d, h:mm a'}}</td></tr>
+                <tr><td class="text-muted">Total</td><td><strong>Rs. {{order.total | number:2}}</strong></td></tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- Order Items (full width) -->
+    <div class="card">
+        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+            <h3>Items ({{order.items.length}})</h3>
+            <div ng-show="order.status === 'Open'" style="display:flex;gap:6px;">
+                <button class="btn btn-primary btn-sm" ng-click="openAddItem()">
+                    <i class="fa fa-plus"></i> Add Item
+                </button>
+                <button class="btn btn-sm" ng-click="openPackageModal()"
+                        style="background:#f3e5f5;color:#6a1b9a;border:1px solid #ce93d8;">
+                    <i class="fa fa-gift"></i> Add Package
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <!-- Add Item Panel -->
+            <div ng-if="showAddItem" style="background:#f8f9fa;padding:12px;border-radius:6px;margin-bottom:12px;">
+
+                <!-- Step 1: Categories -->
+                <div ng-if="!selectedCategory">
+                    <div class="text-muted" style="font-size:11px;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">Select Category</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                        <button class="btn btn-sm" ng-repeat="c in categories" ng-click="selectCategory(c)"
+                            style="background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);padding:8px 14px;border-radius:8px;cursor:pointer;">
+                            {{c.name}}
+                        </button>
+                    </div>
+                    <div style="margin-top:10px;text-align:right;">
+                        <button class="btn btn-outline btn-sm" ng-click="closeAddItem()">Cancel</button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Products -->
+                <div ng-if="selectedCategory && !selectedProduct">
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                        <button class="btn btn-outline btn-sm" ng-click="backToCategories()"><i class="fa fa-arrow-left"></i></button>
+                        <span style="font-size:12px;font-weight:600;color:var(--accent);">{{selectedCategory.name}}</span>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                        <button class="btn btn-sm" ng-repeat="p in productsForCategory()" ng-click="selectProduct(p)"
+                            style="background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);padding:8px 14px;border-radius:8px;cursor:pointer;text-align:left;">
+                            <div>{{p.name}}</div>
+                            <div style="font-size:11px;color:var(--text-secondary);">Rs. {{p.price | number:2}}</div>
+                        </button>
+                        <div ng-if="productsForCategory().length === 0" class="text-muted" style="font-size:12px;padding:8px;">No products in this category</div>
+                    </div>
+                    <div style="margin-top:10px;text-align:right;">
+                        <button class="btn btn-outline btn-sm" ng-click="closeAddItem()">Cancel</button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Qty + Notes -->
+                <div ng-if="selectedProduct">
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+                        <button class="btn btn-outline btn-sm" ng-click="backToProducts()"><i class="fa fa-arrow-left"></i></button>
+                        <strong>{{selectedProduct.name}}</strong>
+                        <span class="text-muted" style="font-size:12px;">Rs. {{selectedProduct.price | number:2}}</span>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <input type="number" class="form-control" ng-model="itemForm.quantity" min="0.001" step="0.001" style="width:80px;" placeholder="Qty">
+                        <input class="form-control" ng-model="itemForm.notes" placeholder="Notes (optional)" style="flex:1;min-width:120px;">
+                        <button class="btn btn-primary btn-sm" ng-click="addItem()"><i class="fa fa-plus"></i> Add</button>
+                        <button class="btn btn-outline btn-sm" ng-click="closeAddItem()">Cancel</button>
+                    </div>
+                </div>
+
+            </div>
+
+            <table class="table">
+                <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>KOT</th><th></th></tr></thead>
+                <tbody>
+                    <tr ng-repeat="item in order.items"
+                        ng-style="item.isPackageHeader ? {'background':'#f3e5f5'} : {}">
+                        <td>
+                            <span ng-if="item.isPackageHeader" style="color:#7b1fa2;font-weight:600;">
+                                <i class="fa fa-gift"></i> {{item.productName}}
+                                <span style="display:inline-block;background:#7b1fa2;color:#fff;font-size:10px;padding:1px 6px;border-radius:4px;margin-left:4px;">Package</span>
+                            </span>
+                            <span ng-if="!item.isPackageHeader && item.packageId">
+                                <i class="fa fa-arrow-right" style="color:#aaa;font-size:11px;margin-right:3px;"></i>
+                                <span style="color:#555;">{{item.productName}}</span>
+                            </span>
+                            <span ng-if="!item.isPackageHeader && !item.packageId">
+                                <strong>{{item.productName}}</strong>
+                            </span>
+                            <div class="text-muted" ng-if="item.notes && !item.isPackageHeader && !item.packageId" style="font-size:12px">{{item.notes}}</div>
+                        </td>
+                        <td>{{item.quantity}}</td>
+                        <td>
+                            <span ng-if="item.isPackageHeader" style="color:#7b1fa2;font-weight:600;">Rs. {{item.lineTotal | number:2}}</span>
+                            <span ng-if="!item.isPackageHeader && item.packageId" class="text-muted" style="font-size:11px;">Rs. 0.00</span>
+                            <span ng-if="!item.isPackageHeader && !item.packageId">Rs. {{item.lineTotal | number:2}}</span>
+                        </td>
+                        <td>
+                            <span class="status" ng-class="kotStatusClass(item.kotStatus)" ng-if="item.kotStatus && item.kotStatus !== 'N/A'">{{item.kotStatus}}</span>
+                        </td>
+                        <td class="text-right">
+                            <button class="btn btn-danger btn-sm" ng-click="removePackage(item)"
+                                    ng-if="user.role === 'Admin' && item.isPackageHeader && order.status === 'Open'">
+                                <i class="fa fa-times"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm" ng-click="removeItem(item)"
+                                    ng-if="user.role === 'Admin' && !item.isPackageHeader && (!item.kotStatus || item.kotStatus === 'Pending') && !item.packageId">
+                                <i class="fa fa-times"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    <tr ng-if="order.items.length === 0"><td colspan="5" class="text-center text-muted">No items yet</td></tr>
+                </tbody>
+                <tfoot ng-if="order.items.length > 0">
+                    <tr><td colspan="4" class="text-right"><strong>Total</strong></td><td><strong>Rs. {{order.total | number:2}}</strong></td></tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- Package Modal -->
+    <div class="modal-overlay" ng-if="pkgModal.show" ng-click="closePkgModal()">
+        <div class="modal-content" ng-click="$event.stopPropagation()" style="max-width:480px;">
+            <div class="modal-header">
+                <h3><i class="fa fa-gift"></i> Add Package</h3>
+                <button class="modal-close" ng-click="closePkgModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div ng-if="!pkgModal.selected">
+                    <div ng-if="!packages.length" class="text-muted" style="text-align:center;padding:20px;">No active packages found.</div>
+                    <div ng-repeat="pkg in packages" ng-click="selectPkgToAdd(pkg)"
+                         style="border:1px solid #e0e0e0;border-radius:6px;padding:12px 14px;margin-bottom:10px;cursor:pointer;"
+                         onmouseover="this.style.background='#ce93d8'" onmouseout="this.style.background=''">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <span style="font-weight:700;font-size:14px;color:#000;">{{pkg.name}}</span>
+                            <span style="color:#000;font-weight:700;">Rs. {{pkg.price | number:2}}</span>
+                        </div>
+                        <div style="margin-top:6px;font-size:12px;color:#000;">
+                            <span ng-repeat="item in pkg.items">
+                                <span style="background:#90caf9;color:#000;border-radius:3px;padding:1px 5px;margin:2px;display:inline-block;">
+                                    {{item.productName}}{{item.isOptional ? ' (opt)' : ''}}
+                                </span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div ng-if="pkgModal.selected">
+                    <div style="margin-bottom:10px;">
+                        <button class="btn btn-sm btn-outline" ng-click="backToPkgList()"><i class="fa fa-arrow-left"></i> Back</button>
+                        <strong style="margin-left:10px;color:#000;">{{pkgModal.selected.name}}</strong>
+                        <span style="color:#000;margin-left:6px;font-weight:600;">Rs. {{pkgModal.selected.price | number:2}}</span>
+                    </div>
+                    <div ng-if="pkgModal.selected.items.length">
+                        <p style="font-size:13px;color:#000;margin-bottom:8px;"><strong>Products included:</strong></p>
+                        <div ng-repeat="item in pkgModal.selected.items" ng-if="!item.isOptional && !item.selectionGroup" style="margin-bottom:6px;">
+                            <label style="display:flex;align-items:center;gap:10px;">
+                                <span style="color:#000;font-size:11px;background:#81c784;padding:2px 6px;border-radius:3px;min-width:60px;text-align:center;">Required</span>
+                                <span style="font-size:13px;color:#000;">{{item.productName}}</span>
+                                <span style="font-size:12px;color:#000;">x{{item.quantity | number:2}}</span>
+                            </label>
+                        </div>
+                        <div ng-repeat="grp in getSelectionGroups(pkgModal.selected)" style="margin-bottom:12px;padding:10px;background:#ede7f6;border:1px solid #9c27b0;border-radius:6px;">
+                            <div style="font-size:12px;font-weight:700;color:#000;margin-bottom:6px;"><i class="fa fa-list-ul"></i> Choose 1: {{grp}}</div>
+                            <div ng-repeat="item in pkgModal.selected.items" ng-if="item.selectionGroup === grp" style="margin-bottom:4px;">
+                                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                                    <input type="radio" ng-model="pkgModal.selectedGroup[grp]" ng-value="item.id" />
+                                    <span style="font-size:13px;color:#000;">{{item.productName}}</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div ng-repeat="item in pkgModal.selected.items" ng-if="item.isOptional && !item.selectionGroup" style="margin-bottom:6px;">
+                            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                                <input type="checkbox" ng-model="pkgModal.selectedOptional[item.id]" />
+                                <span style="color:#000;font-size:11px;background:#ce93d8;padding:2px 6px;border-radius:3px;min-width:60px;text-align:center;">Optional</span>
+                                <span style="font-size:13px;color:#000;">{{item.productName}}</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div ng-if="!pkgModal.selected.items.length" class="text-muted" style="font-size:13px;">No products in this package.</div>
+                </div>
+            </div>
+            <div class="modal-footer" ng-if="pkgModal.selected">
+                <button class="btn btn-outline" ng-click="closePkgModal()">Cancel</button>
+                <button class="btn btn-primary" ng-click="confirmAddPackage()"><i class="fa fa-plus"></i> Add to Order</button>
+            </div>
+            <div class="modal-footer" ng-if="!pkgModal.selected">
+                <button class="btn btn-outline" ng-click="closePkgModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div ng-if="!order" class="text-center text-muted" style="padding:40px;">Loading...</div>

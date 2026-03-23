@@ -1,0 +1,35 @@
+<div>
+    <div class="card">
+        <div class="card-header">
+            <h3>Orders</h3>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <select class="form-control" ng-model="filterStatus" ng-change="load()" style="width:130px;">
+                    <option value="">All Status</option>
+                    <option>Open</option>
+                    <option>Billed</option>
+                    <option>Paid</option>
+                </select>
+            </div>
+        </div>
+        <div class="card-body">
+            <table class="table">
+                <thead>
+                    <tr><th>Order #</th><th>Table</th><th>Waiter</th><th>Items</th><th>Total</th><th>Status</th><th>Time</th><th></th></tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="o in orders" style="cursor:pointer" ng-click="openOrder(o)">
+                        <td><strong>{{o.orderNumber}}</strong></td>
+                        <td>{{o.tableNumber}}</td>
+                        <td>{{o.waiterName}}</td>
+                        <td>{{o.items.length}}</td>
+                        <td>Rs. {{o.total | number:2}}</td>
+                        <td><span class="status" ng-class="statusClass(o.status)">{{o.status}}</span></td>
+                        <td>{{o.createdAt | date:'MMM d, h:mm a'}}</td>
+                        <td class="text-right"><i class="fa fa-chevron-right text-muted"></i></td>
+                    </tr>
+                    <tr ng-if="orders.length === 0"><td colspan="8" class="text-center text-muted">No orders found</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

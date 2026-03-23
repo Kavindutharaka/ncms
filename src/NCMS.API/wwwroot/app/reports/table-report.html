@@ -1,0 +1,67 @@
+<div>
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fa fa-history"></i> Table Item History</h3>
+        </div>
+        <div class="card-body">
+            <!-- Filters -->
+            <div class="row" style="margin-bottom:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+                <div>
+                    <label style="display:block;font-size:12px;color:#888;margin-bottom:4px;">From</label>
+                    <input type="date" class="form-control" ng-model="filters.from">
+                </div>
+                <div>
+                    <label style="display:block;font-size:12px;color:#888;margin-bottom:4px;">To</label>
+                    <input type="date" class="form-control" ng-model="filters.to">
+                </div>
+                <div>
+                    <label style="display:block;font-size:12px;color:#888;margin-bottom:4px;">Table</label>
+                    <select class="form-control" ng-model="filters.table" style="min-width:120px;">
+                        <option value="">All Tables</option>
+                        <option ng-repeat="t in tables" value="{{t}}">{{t}}</option>
+                    </select>
+                </div>
+                <div>
+                    <button class="btn btn-primary" ng-click="load()"><i class="fa fa-search"></i> Search</button>
+                    <button class="btn btn-outline" ng-click="clearFilters()" style="margin-left:6px;"><i class="fa fa-times"></i> Clear</button>
+                </div>
+            </div>
+
+            <!-- Summary badges -->
+            <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;" ng-if="logs.length">
+                <span class="status status-active" style="font-size:12px;">{{logs.length}} entries</span>
+                <span class="status status-open" style="font-size:12px;">{{totalQty() | number:3}} total qty</span>
+            </div>
+
+            <!-- Table -->
+            <div ng-if="loading" class="text-muted" style="padding:20px 0;">Loading...</div>
+            <div ng-if="!loading && logs.length === 0" class="text-muted" style="padding:20px 0;">No records found.</div>
+            <table class="table" ng-if="!loading && logs.length > 0">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Table</th>
+                        <th>Item</th>
+                        <th>Qty</th>
+                        <th>Waiter</th>
+                        <th>Order</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="l in logs">
+                        <td style="white-space:nowrap;font-size:13px;">{{l.loggedAt | date:'dd/MM/yyyy HH:mm'}}</td>
+                        <td><strong>{{l.tableNumber}}</strong></td>
+                        <td>{{l.productName}}</td>
+                        <td>{{l.quantity | number:3}}</td>
+                        <td class="text-muted" style="font-size:13px;">{{l.waiterName}}</td>
+                        <td class="text-muted" style="font-size:12px;">#{{l.orderId}}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p class="text-muted" style="font-size:11px;margin-top:10px;">
+                <i class="fa fa-info-circle"></i> Logs older than 30 days are automatically removed.
+            </p>
+        </div>
+    </div>
+</div>

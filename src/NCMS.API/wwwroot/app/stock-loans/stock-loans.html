@@ -1,0 +1,137 @@
+<div>
+    <!-- Header -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+        <h3 style="margin:0;"><i class="fa fa-exchange"></i> Stock In / Out</h3>
+        <button class="btn btn-primary btn-sm" ng-click="openOut()">
+            <i class="fa fa-arrow-right"></i> New Out
+        </button>
+    </div>
+
+    <!-- Filter pills -->
+    <div class="filter-pills" style="margin-bottom:16px;">
+        <span class="filter-pill" ng-class="{'active': filter === 'all'}"    ng-click="filter='all'">All</span>
+        <span class="filter-pill" ng-class="{'active': filter === 'Out'}"    ng-click="filter='Out'">
+            <i class="fa fa-arrow-right" style="color:#e74c3c;"></i> Out
+        </span>
+        <span class="filter-pill" ng-class="{'active': filter === 'Returned'}" ng-click="filter='Returned'">
+            <i class="fa fa-arrow-left" style="color:#27ae60;"></i> Returned
+        </span>
+    </div>
+
+    <!-- List -->
+    <div class="card">
+        <div class="card-body" style="padding:0;">
+            <table class="table" style="margin:0;">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Qty</th>
+                        <th>Given To</th>
+                        <th>Notes</th>
+                        <th>Out Time</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="l in filteredLoans()" ng-style="l.status === 'Out' ? {'background':'#fff8f0'} : {}">
+                        <td><strong style="color:#000;">{{l.productName}}</strong></td>
+                        <td style="color:#000;">{{l.quantity | number:2}}</td>
+                        <td style="color:#000;">{{l.personName}}</td>
+                        <td style="font-size:12px;color:#000;">{{l.notes || '—'}}</td>
+                        <td style="font-size:12px;color:#000;">{{l.outAt | date:'MMM d, h:mm a'}}</td>
+                        <td>
+                            <span ng-if="l.status === 'Out'"
+                                  style="background:#e74c3c;color:#fff;border-radius:4px;padding:2px 8px;font-size:12px;font-weight:600;">
+                                <i class="fa fa-arrow-right"></i> Out
+                            </span>
+                            <span ng-if="l.status === 'Returned'"
+                                  style="background:#27ae60;color:#fff;border-radius:4px;padding:2px 8px;font-size:12px;font-weight:600;">
+                                <i class="fa fa-arrow-left"></i> Returned
+                            </span>
+                        </td>
+                        <td class="text-right">
+                            <button class="btn btn-success btn-sm" ng-if="l.status === 'Out'" ng-click="markReturned(l)">
+                                <i class="fa fa-arrow-left"></i> In
+                            </button>
+                            <span ng-if="l.status === 'Returned'" style="font-size:11px;color:#000;">
+                                {{l.returnedAt | date:'h:mm a'}}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr ng-if="filteredLoans().length === 0">
+                        <td colspan="7" class="text-center text-muted" style="padding:30px;">No records found.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- New Out Modal -->
+    <div class="modal-overlay" ng-if="showModal" ng-click="closeModal()">
+        <div class="modal-content" ng-click="$event.stopPropagation()" style="max-width:440px;">
+            <div class="modal-header">
+                <h3><i class="fa fa-arrow-right" style="color:#e74c3c;"></i> Stock Out</h3>
+                <button class="modal-close" ng-click="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Step 1: Category -->
+                <div ng-if="!outForm.selectedCategory">
+                    <div class="text-muted" style="font-size:11px;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">Select Category</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                        <button class="btn btn-sm" ng-repeat="c in categories" ng-click="outForm.selectedCategory = c"
+                            style="background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);padding:8px 14px;border-radius:8px;">
+                            {{c.name}}
+                        </button>
+                    </div>
+                </div>
+                <!-- Step 2: Product -->
+                <div ng-if="outForm.selectedCategory && !outForm.selectedProduct">
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                        <button class="btn btn-outline btn-sm" ng-click="outForm.selectedCategory = null"><i class="fa fa-arrow-left"></i></button>
+                        <span style="font-size:12px;font-weight:600;color:var(--accent);">{{outForm.selectedCategory.name}}</span>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                        <button class="btn btn-sm" ng-repeat="p in productsForCategory(outForm.selectedCategory.id)" ng-click="outForm.selectedProduct = p"
+                            style="background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);padding:8px 14px;border-radius:8px;text-align:left;">
+                            <div>{{p.name}}</div>
+                            <div ng-if="stockMap[p.id] !== undefined" style="font-size:11px;color:var(--text-secondary);">Stock: {{stockMap[p.id] | number:2}}</div>
+                        </button>
+                        <div ng-if="productsForCategory(outForm.selectedCategory.id).length === 0" class="text-muted" style="font-size:12px;padding:8px;">No products.</div>
+                    </div>
+                </div>
+                <!-- Step 3: Details -->
+                <div ng-if="outForm.selectedProduct">
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+                        <button class="btn btn-outline btn-sm" ng-click="outForm.selectedProduct = null"><i class="fa fa-arrow-left"></i></button>
+                        <strong>{{outForm.selectedProduct.name}}</strong>
+                        <span class="text-muted" style="font-size:12px;" ng-if="stockMap[outForm.selectedProduct.id] !== undefined">
+                            (Stock: {{stockMap[outForm.selectedProduct.id] | number:2}})
+                        </span>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="number" class="form-control" ng-model="outForm.quantity" min="0.001" step="0.001" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Given To</label>
+                        <input class="form-control" ng-model="outForm.personName" placeholder="Name of person">
+                    </div>
+                    <div class="form-group">
+                        <label>Notes <span class="text-muted">(optional)</span></label>
+                        <input class="form-control" ng-model="outForm.notes" placeholder="Notes">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" ng-if="outForm.selectedProduct">
+                <button class="btn btn-outline" ng-click="closeModal()">Cancel</button>
+                <button class="btn btn-danger" ng-click="submitOut()">
+                    <i class="fa fa-arrow-right"></i> Out
+                </button>
+            </div>
+            <div class="modal-footer" ng-if="!outForm.selectedProduct">
+                <button class="btn btn-outline" ng-click="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>

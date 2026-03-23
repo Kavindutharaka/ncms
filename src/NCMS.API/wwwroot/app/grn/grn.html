@@ -1,0 +1,84 @@
+<div>
+    <div class="card">
+        <div class="card-header"><h3>Goods Received Notes</h3><button class="btn btn-primary btn-sm" ng-click="openNew()"><i class="fa fa-plus"></i> New GRN</button></div>
+        <div class="card-body">
+            <table class="table">
+                <thead><tr><th></th><th>GRN #</th><th>Supplier</th><th>Date</th><th>Received By</th><th>Total Cost</th><th>Items</th></tr></thead>
+                <tbody ng-repeat="g in grns">
+                    <tr ng-click="toggleExpand(g)" style="cursor:pointer;" ng-class="{'active': isExpanded(g)}">
+                        <td style="width:32px;text-align:center;">
+                            <i class="fa" ng-class="isExpanded(g) ? 'fa-chevron-down' : 'fa-chevron-right'" style="color:#90a4ae;font-size:11px;"></i>
+                        </td>
+                        <td>{{g.grnNumber}}</td>
+                        <td>{{g.supplierName}}</td>
+                        <td>{{g.receivedDate | date:'mediumDate'}}</td>
+                        <td>{{g.receivedByName}}</td>
+                        <td>Rs. {{g.totalCost | number:2}}</td>
+                        <td><span class="status status-active">{{g.items.length}} item{{g.items.length !== 1 ? 's' : ''}}</span></td>
+                    </tr>
+                    <tr ng-if="isExpanded(g)">
+                        <td colspan="7" style="padding:0;background:#f8faff;">
+                            <div style="padding:10px 24px 14px 40px;">
+                                <p class="text-muted" style="font-size:11px;margin-bottom:6px;" ng-if="g.notes"><i class="fa fa-sticky-note-o"></i> {{g.notes}}</p>
+                                <table class="table" style="margin:0;background:#fff;border:1px solid #e3e8f0;border-radius:6px;">
+                                    <thead>
+                                        <tr style="background:#f0f4ff;">
+                                            <th style="font-size:12px;color:#000;">Product</th>
+                                            <th style="font-size:12px;color:#000;text-align:center;">Qty</th>
+                                            <th style="font-size:12px;color:#000;text-align:right;">Unit Cost</th>
+                                            <th style="font-size:12px;color:#000;text-align:right;">Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr ng-repeat="item in g.items">
+                                            <td style="font-size:12px;color:#000;">{{item.productName}}</td>
+                                            <td style="font-size:12px;color:#000;text-align:center;">{{item.quantity}}</td>
+                                            <td style="font-size:12px;color:#000;text-align:right;">Rs. {{item.unitCost | number:2}}</td>
+                                            <td style="font-size:12px;color:#000;text-align:right;">Rs. {{item.totalCost | number:2}}</td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr style="font-weight:bold;border-top:2px solid #e3e8f0;">
+                                            <td colspan="3" style="font-size:12px;color:#000;">Total</td>
+                                            <td style="font-size:12px;color:#000;text-align:right;">Rs. {{g.totalCost | number:2}}</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="modal-overlay" ng-if="showModal" ng-click="close()">
+        <div class="modal-content" style="max-width:700px" ng-click="$event.stopPropagation()">
+            <div class="modal-header"><h3>New GRN</h3><button class="modal-close" ng-click="close()">&times;</button></div>
+            <div class="modal-body">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                    <div class="form-group"><label>Supplier</label>
+                        <select class="form-control" ng-model="form.supplierId" ng-options="s.id as s.name for s in suppliers" required><option value="">Select</option></select>
+                    </div>
+                    <div class="form-group"><label>Date</label><input type="date" class="form-control" ng-model="form.receivedDate"></div>
+                </div>
+                <div class="form-group"><label>Notes</label><input class="form-control" ng-model="form.notes"></div>
+                <h4 style="margin:16px 0 8px">Items</h4>
+                <table class="table">
+                    <thead><tr><th>Product</th><th>Qty</th><th>Unit Cost</th><th>Total</th><th></th></tr></thead>
+                    <tbody>
+                        <tr ng-repeat="item in form.items">
+                            <td><select class="form-control" ng-model="item.productId" ng-options="p.id as p.name for p in products"><option value="">Select</option></select></td>
+                            <td><input type="number" class="form-control" ng-model="item.quantity" style="width:80px"></td>
+                            <td><input type="number" class="form-control" ng-model="item.unitCost" step="0.01" style="width:100px"></td>
+                            <td>Rs. {{item.quantity * item.unitCost | number:2}}</td>
+                            <td><button class="btn btn-danger btn-sm" ng-click="removeItem($index)"><i class="fa fa-times"></i></button></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <button class="btn btn-outline btn-sm" ng-click="addItem()"><i class="fa fa-plus"></i> Add Item</button>
+                <div style="text-align:right;margin-top:12px;font-size:18px;font-weight:700">Total: Rs. {{getTotal() | number:2}}</div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-outline" ng-click="close()">Cancel</button><button class="btn btn-primary" ng-click="save()">Save GRN</button></div>
+        </div>
+    </div>
+</div>

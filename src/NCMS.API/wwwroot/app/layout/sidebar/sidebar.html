@@ -1,0 +1,28 @@
+<div ng-controller="SidebarController">
+    <div class="sidebar-header">
+        <div class="sidebar-header-inner">
+            <div class="sidebar-logo">
+                <span class="sidebar-dancer">💃</span>
+                <span class="sidebar-brand">NCMS</span>
+            </div>
+            <button class="sidebar-toggle-btn" ng-click="toggleSidebar()" title="Toggle sidebar">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+    </div>
+    <ul class="sidebar-menu">
+        <li ng-repeat="item in menuItems"
+            ng-show="isGroupVisible(item)"
+            ng-class="{'active': isActive(item.path), 'divider': item.divider, 'sub-item': item.sub, 'menu-header': item.header}">
+            <hr ng-if="item.divider" class="sidebar-divider">
+            <div ng-if="item.header" class="sidebar-section-label" ng-click="item.group && toggleGroup(item.group)" ng-class="{'collapsible': item.group}">
+                <i class="fa {{item.icon}}"></i> {{item.header}}
+                <i class="fa fa-chevron-down group-chevron" ng-if="item.group" ng-class="{'open': openGroups[item.group]}"></i>
+            </div>
+            <a ng-if="!item.divider && !item.header" href="#!/{{item.path.substr(1)}}">
+                <i class="fa {{item.icon}}"></i>
+                <span>{{item.label}}</span>
+            </a>
+        </li>
+    </ul>
+</div>

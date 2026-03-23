@@ -1,0 +1,38 @@
+<div>
+    <h3 style="margin-bottom:20px">Dashboard</h3>
+    <div class="summary-cards">
+        <div class="summary-card success">
+            <div class="value">Rs. {{data.todaySales | number:2}}</div>
+            <div class="label">Today's Sales</div>
+        </div>
+        <div class="summary-card">
+            <div class="value">{{data.todayOrders}}</div>
+            <div class="label">Today's Orders</div>
+        </div>
+        <div class="summary-card warning">
+            <div class="value">{{data.tablesOccupied}}/{{data.totalTables}}</div>
+            <div class="label">Tables Occupied</div>
+        </div>
+        <div class="summary-card danger">
+            <div class="value">{{data.pendingKots}}</div>
+            <div class="label">Pending KOTs</div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header"><h3>Recent Orders</h3></div>
+        <div class="card-body">
+            <table class="table">
+                <thead><tr><th>Order #</th><th>Table</th><th>Total</th><th>Status</th><th>Time</th></tr></thead>
+                <tbody>
+                    <tr ng-repeat="o in data.recentOrders">
+                        <td>{{o.orderNumber}}</td>
+                        <td>{{o.tableNumber}}</td>
+                        <td>Rs. {{o.total | number:2}}</td>
+                        <td><span class="status status-{{o.status | lowercase}}">{{o.status}}</span></td>
+                        <td>{{o.createdAt | date:'shortTime'}}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

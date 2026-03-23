@@ -1,0 +1,37 @@
+<div>
+    <div class="card">
+        <div class="card-header">
+            <h3>Stock Levels</h3>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <label style="margin:0;display:flex;align-items:center;gap:6px;font-weight:normal;cursor:pointer;">
+                    <input type="checkbox" ng-model="showLowOnly" ng-change="load()"> Show low stock only
+                </label>
+            </div>
+        </div>
+        <div class="card-body">
+            <table class="table">
+                <thead>
+                    <tr><th>Product</th><th>Category</th><th>Current Stock</th><th>Min. Stock</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="s in stock">
+                        <td><strong>{{s.productName}}</strong></td>
+                        <td class="text-muted">{{s.categoryName}}</td>
+                        <td><strong>{{s.currentStock | number:2}}</strong> {{s.unit}}</td>
+                        <td>
+                            <span ng-if="editingMin !== s.productId">{{s.minimumStock | number:2}}</span>
+                            <input ng-if="editingMin === s.productId" type="number" class="form-control" ng-model="newMin" min="0" step="0.01" style="width:80px;display:inline-block;">
+                        </td>
+                        <td><span class="status" ng-class="stockClass(s)">{{s.currentStock <= 0 ? 'Out of Stock' : s.currentStock <= s.minimumStock ? 'Low' : 'OK'}}</span></td>
+                        <td class="text-right">
+                            <button class="btn btn-outline btn-sm" ng-click="startEditMin(s)" ng-if="editingMin !== s.productId"><i class="fa fa-edit"></i></button>
+                            <button class="btn btn-primary btn-sm" ng-click="saveMin(s)" ng-if="editingMin === s.productId"><i class="fa fa-check"></i></button>
+                            <button class="btn btn-outline btn-sm" ng-click="cancelEditMin()" ng-if="editingMin === s.productId"><i class="fa fa-times"></i></button>
+                        </td>
+                    </tr>
+                    <tr ng-if="stock.length === 0"><td colspan="6" class="text-center text-muted">No stock data found</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

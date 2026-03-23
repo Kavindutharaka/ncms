@@ -1,0 +1,36 @@
+<div>
+    <div class="card">
+        <div class="card-header">
+            <h3>Product Categories</h3>
+            <button class="btn btn-primary btn-sm" ng-click="openNew()"><i class="fa fa-plus"></i> Add Category</button>
+        </div>
+        <div class="card-body">
+            <table class="table">
+                <thead><tr><th>Name</th><th>Description</th><th>Sort</th><th>Products</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                    <tr ng-repeat="c in categories">
+                        <td>{{c.name}}</td><td class="text-muted">{{c.description}}</td><td>{{c.sortOrder}}</td>
+                        <td>{{c.productCount}}</td>
+                        <td><span class="status" ng-class="c.isActive ? 'status-active' : 'status-cancelled'">{{c.isActive ? 'Active' : 'Inactive'}}</span></td>
+                        <td class="text-right">
+                            <button class="btn btn-outline btn-sm" ng-click="openEdit(c)"><i class="fa fa-edit"></i></button>
+                            <button class="btn btn-danger btn-sm" ng-click="remove(c)"><i class="fa fa-trash"></i></button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <!-- Modal -->
+    <div class="modal-overlay" ng-if="showModal" ng-click="close()">
+        <div class="modal-content" ng-click="$event.stopPropagation()">
+            <div class="modal-header"><h3>{{editing ? 'Edit' : 'New'}} Category</h3><button class="modal-close" ng-click="close()">&times;</button></div>
+            <div class="modal-body">
+                <div class="form-group"><label>Name</label><input class="form-control" ng-model="form.name" required></div>
+                <div class="form-group"><label>Description</label><input class="form-control" ng-model="form.description"></div>
+                <div class="form-group"><label>Sort Order</label><input type="number" class="form-control" ng-model="form.sortOrder"></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-outline" ng-click="close()">Cancel</button><button class="btn btn-primary" ng-click="save()">Save</button></div>
+        </div>
+    </div>
+</div>

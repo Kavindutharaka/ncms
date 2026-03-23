@@ -1,0 +1,67 @@
+<div>
+    <div class="card">
+        <div class="card-header">
+            <h3>Reservations</h3>
+            <button class="btn btn-primary btn-sm" ng-click="openNew()"><i class="fa fa-plus"></i> New Reservation</button>
+        </div>
+        <div class="card-body">
+            <div class="filter-bar" style="margin-bottom:12px; display:flex; gap:8px; align-items:center;">
+                <input type="date" class="form-control" ng-model="filterDate" ng-change="load()" style="width:160px;">
+                <select class="form-control" ng-model="filterStatus" ng-change="load()" style="width:140px;">
+                    <option value="">All Status</option>
+                    <option>Pending</option>
+                    <option>Confirmed</option>
+                    <option>Cancelled</option>
+                    <option>Completed</option>
+                </select>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr><th>Customer</th><th>Phone</th><th>Table</th><th>Party</th><th>From</th><th>Until</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="r in reservations">
+                        <td><strong>{{r.customerName}}</strong><div class="text-muted" ng-if="r.notes" style="font-size:12px">{{r.notes}}</div></td>
+                        <td>{{r.customerPhone || '-'}}</td>
+                        <td>{{r.tableNumber}}</td>
+                        <td>{{r.partySize}}</td>
+                        <td>{{r.reservedFrom | date:'MMM d, h:mm a'}}</td>
+                        <td>{{r.reservedUntil | date:'h:mm a'}}</td>
+                        <td><span class="status" ng-class="statusClass(r.status)">{{r.status}}</span></td>
+                        <td class="text-right">
+                            <button class="btn btn-outline btn-sm" ng-click="updateStatus(r,'Confirmed')" ng-if="r.status === 'Pending'">Confirm</button>
+                            <button class="btn btn-outline btn-sm" ng-click="updateStatus(r,'Completed')" ng-if="r.status === 'Confirmed'">Complete</button>
+                            <button class="btn btn-danger btn-sm" ng-click="updateStatus(r,'Cancelled')" ng-if="r.status !== 'Cancelled' && r.status !== 'Completed'">Cancel</button>
+                        </td>
+                    </tr>
+                    <tr ng-if="reservations.length === 0"><td colspan="8" class="text-center text-muted">No reservations found</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- New Reservation Modal -->
+    <div class="modal-overlay" ng-if="showModal" ng-click="close()">
+        <div class="modal-content" ng-click="$event.stopPropagation()">
+            <div class="modal-header"><h3>New Reservation</h3><button class="modal-close" ng-click="close()">&times;</button></div>
+            <div class="modal-body">
+                <div class="form-group"><label>Customer Name</label><input class="form-control" ng-model="form.customerName" required></div>
+                <div class="form-group"><label>Phone</label><input class="form-control" ng-model="form.customerPhone"></div>
+                <div class="form-group">
+                    <label>Table</label>
+                    <select class="form-control" ng-model="form.tableId" required>
+                        <option value="">-- Select Table --</option>
+                        <option ng-repeat="t in tables" value="{{t.id}}">Table {{t.tableNumber}} ({{t.capacity}} seats)</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Party Size</label><input type="number" class="form-control" ng-model="form.partySize" min="1"></div>
+                <div class="form-row" style="display:flex;gap:8px;">
+                    <div class="form-group" style="flex:1"><label>From</label><input type="datetime-local" class="form-control" ng-model="form.reservedFrom"></div>
+                    <div class="form-group" style="flex:1"><label>Until</label><input type="datetime-local" class="form-control" ng-model="form.reservedUntil"></div>
+                </div>
+                <div class="form-group"><label>Notes</label><textarea class="form-control" ng-model="form.notes" rows="2"></textarea></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-outline" ng-click="close()">Cancel</button><button class="btn btn-primary" ng-click="save()">Save</button></div>
+        </div>
+    </div>
+</div>

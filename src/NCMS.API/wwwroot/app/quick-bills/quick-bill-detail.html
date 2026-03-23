@@ -1,0 +1,318 @@
+<div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <div>
+            <button class="btn btn-outline btn-sm" ng-click="goBack()"><i class="fa fa-arrow-left"></i> Bills</button>
+            <h3 style="display:inline;margin-left:12px;">
+                <span ng-if="bill">{{bill.billNumber}}</span>
+                <span ng-if="isNew && !bill">Creating Bill...</span>
+            </h3>
+        </div>
+        <button class="btn btn-outline btn-sm" ng-click="printBill()" ng-if="bill"><i class="fa fa-print"></i> Print</button>
+    </div>
+
+    <div ng-if="bill">
+        <div style="display:flex;gap:16px;flex-wrap:wrap;">
+
+            <!-- Items + Add Item panel -->
+            <div class="card" style="flex:2;min-width:320px;">
+                <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+                    <h3>Items</h3>
+                    <div ng-if="bill.status !== 'Paid' && !showAddItem" style="display:flex;gap:6px;">
+                        <button class="btn btn-primary btn-sm" ng-click="openAddItem()">
+                            <i class="fa fa-plus"></i> Add Item
+                        </button>
+                        <button class="btn btn-sm" ng-click="openPackageModal()"
+                                style="background:#f3e5f5;color:#6a1b9a;border:1px solid #ce93d8;">
+                            <i class="fa fa-gift"></i> Add Package
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <table class="table" ng-if="bill.items.length > 0">
+                        <thead>
+                            <tr><th>Item</th><th>Qty</th><th>Unit Price</th><th>Disc%</th><th>Total</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="item in bill.items"
+                                ng-style="item.isPackageHeader ? {'background':'#f3e5f5','font-weight':'bold'} : (item.packageId && !item.isPackageHeader ? {'background':'#fafafa','color':'#555'} : {})">
+                                <td>
+                                    <i ng-if="item.isPackageHeader" class="fa fa-gift" style="color:#7b1fa2;margin-right:4px;"></i>
+                                    <i ng-if="item.packageId && !item.isPackageHeader" class="fa fa-angle-right" style="color:#aaa;margin-right:4px;"></i>
+                                    {{item.productName}}
+                                    <br ng-if="item.notes">
+                                    <small class="text-muted" ng-if="item.notes">{{item.notes}}</small>
+                                </td>
+                                <td>{{item.quantity}}</td>
+                                <td>Rs. {{item.unitPrice | number:2}}</td>
+                                <td>
+                                    <span ng-if="item.discountPercent > 0" style="color:#e74c3c;">{{item.discountPercent}}%</span>
+                                    <span ng-if="!item.discountPercent" class="text-muted">-</span>
+                                </td>
+                                <td>Rs. {{item.finalAmount | number:2}}</td>
+                                <td>
+                                    <button class="btn btn-danger btn-sm" ng-click="removeItem(item)" ng-if="bill.status !== 'Paid'" title="Remove">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p class="text-muted text-center" ng-if="bill.items.length === 0" style="padding:12px;">No items yet. Click Add Item.</p>
+
+                    <!-- Add item panel -->
+                    <div ng-if="showAddItem" style="margin-top:16px;border-top:2px solid #e3e8f0;padding-top:14px;">
+
+                        <!-- Step 1: Categories -->
+                        <div ng-if="addStep === 1">
+                            <p style="font-weight:600;margin-bottom:8px;color:#555;">Select Category</p>
+                            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                                <button class="btn btn-sm" ng-repeat="c in categories" ng-click="selectCategory(c)"
+                                    style="background:#f0f4ff;border:1px solid #90caf9;color:#1565c0;padding:6px 14px;border-radius:20px;">
+                                    <i class="fa fa-tag"></i> {{c.name}}
+                                </button>
+                            </div>
+                            <button class="btn btn-outline btn-sm" style="margin-top:10px;" ng-click="closeAddItem()">Cancel</button>
+                        </div>
+
+                        <!-- Step 2: Products -->
+                        <div ng-if="addStep === 2">
+                            <p style="font-weight:600;margin-bottom:8px;color:#555;"><i class="fa fa-tag"></i> {{selectedCategory.name}}</p>
+                            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                                <button class="btn btn-sm" ng-repeat="p in productsForCategory()" ng-click="selectProduct(p)"
+                                    style="background:#f0fff4;border:1px solid #a5d6a7;color:#1b5e20;padding:6px 14px;border-radius:20px;">
+                                    {{p.name}} <small style="opacity:0.75;">Rs.{{p.price | number:2}}</small>
+                                </button>
+                                <p ng-if="productsForCategory().length === 0" class="text-muted">No active products in this category.</p>
+                            </div>
+                            <button class="btn btn-outline btn-sm" style="margin-top:10px;" ng-click="backToCategories()"><i class="fa fa-arrow-left"></i> Back</button>
+                        </div>
+
+                        <!-- Step 3: Qty + Discount -->
+                        <div ng-if="addStep === 3">
+                            <p style="font-weight:600;margin-bottom:10px;">
+                                {{selectedProduct.name}}
+                                <span class="text-muted" style="font-size:13px;"> &mdash; Rs. {{selectedProduct.price | number:2}}</span>
+                            </p>
+                            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                                <div class="form-group" style="flex:1;min-width:110px;">
+                                    <label>Quantity</label>
+                                    <input type="number" class="form-control" ng-model="itemForm.quantity" min="0.001" step="0.001" autofocus>
+                                </div>
+                                <div class="form-group" style="flex:1;min-width:110px;">
+                                    <label>Discount %</label>
+                                    <input type="number" class="form-control" ng-model="itemForm.discountPercent" min="0" max="100" step="0.5" placeholder="0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Notes <small class="text-muted">(optional)</small></label>
+                                <input class="form-control" ng-model="itemForm.notes" placeholder="Any note...">
+                            </div>
+                            <div style="display:flex;gap:8px;margin-top:4px;">
+                                <button class="btn btn-outline btn-sm" ng-click="backToProducts()"><i class="fa fa-arrow-left"></i> Back</button>
+                                <button class="btn btn-primary btn-sm" ng-click="addItem()"><i class="fa fa-plus"></i> Add Item</button>
+                                <button class="btn btn-outline btn-sm" ng-click="closeAddItem()">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary + SC + Payment -->
+            <div class="card" style="flex:1;min-width:260px;">
+                <div class="card-header"><h3>Summary</h3></div>
+                <div class="card-body">
+                    <table class="table">
+                        <tr><td class="text-muted">Date</td><td>{{bill.createdAt | date:'MMM d, h:mm a'}}</td></tr>
+                        <tr><td class="text-muted">Sub Total</td><td class="text-right">Rs. {{bill.subTotal | number:2}}</td></tr>
+                        <tr ng-if="bill.totalDiscount > 0">
+                            <td class="text-muted">Discount</td>
+                            <td class="text-right" style="color:#e74c3c;">- Rs. {{bill.totalDiscount | number:2}}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">
+                                Service Charge
+                                <button class="btn btn-outline btn-sm" style="padding:1px 6px;font-size:11px;margin-left:4px;" ng-click="openScEdit()" ng-if="bill.status !== 'Paid'">
+                                    <i class="fa fa-pencil"></i>
+                                </button>
+                            </td>
+                            <td class="text-right">Rs. {{bill.serviceChargeAmount | number:2}}</td>
+                        </tr>
+                        <tr style="font-weight:bold;border-top:2px solid #eee;">
+                            <td>Total</td>
+                            <td class="text-right">Rs. {{bill.total | number:2}}</td>
+                        </tr>
+                        <tr ng-if="bill.paidAmount > 0">
+                            <td class="text-muted">Paid</td>
+                            <td class="text-right" style="color:#27ae60;">Rs. {{bill.paidAmount | number:2}}</td>
+                        </tr>
+                        <tr ng-if="bill.balanceDue > 0">
+                            <td><strong>Balance Due</strong></td>
+                            <td class="text-right"><strong style="color:#e74c3c;">Rs. {{bill.balanceDue | number:2}}</strong></td>
+                        </tr>
+                    </table>
+
+                    <!-- SC inline edit -->
+                    <div ng-if="showScEdit" style="margin-top:8px;padding:10px;background:#fff8e1;border-radius:6px;border:1px solid #ffe082;">
+                        <label style="font-size:13px;font-weight:600;">Service Charge Amount (Rs.)</label>
+                        <div style="display:flex;gap:8px;margin-top:6px;">
+                            <input type="number" class="form-control" ng-model="scForm.amount" min="0" step="1" style="flex:1;" placeholder="0">
+                            <button class="btn btn-primary btn-sm" ng-click="saveScAmount()"><i class="fa fa-check"></i></button>
+                            <button class="btn btn-outline btn-sm" ng-click="closeScEdit()"><i class="fa fa-times"></i></button>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-success" style="width:100%;margin-top:8px;"
+                        ng-click="openPayment()" ng-if="bill.balanceDue > 0 && bill.items.length > 0">
+                        <i class="fa fa-money"></i> Add Payment
+                    </button>
+
+                    <div ng-if="bill.status === 'Paid'" style="padding:10px;background:#d5f5e3;border-radius:6px;margin-top:8px;text-align:center;color:#1e8449;">
+                        <i class="fa fa-check-circle"></i> <strong>Fully Paid</strong>
+                    </div>
+
+                    <div ng-if="bill.payments && bill.payments.length > 0" style="margin-top:14px;">
+                        <strong>Payments</strong>
+                        <table class="table" style="margin-top:6px;">
+                            <thead><tr><th>Method</th><th>Amount</th><th>Ref</th></tr></thead>
+                            <tbody>
+                                <tr ng-repeat="p in bill.payments">
+                                    <td>{{p.paymentMethod}}</td>
+                                    <td>Rs. {{p.amount | number:2}}</td>
+                                    <td>{{p.reference || '-'}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading state -->
+    <div ng-if="!bill && !isNew" class="text-center text-muted" style="padding:40px;">
+        <i class="fa fa-spinner fa-spin"></i> Loading...
+    </div>
+
+    <!-- Package Modal -->
+    <div class="modal-overlay" ng-if="pkgModal.show" ng-click="closePkgModal()">
+        <div class="modal-content" ng-click="$event.stopPropagation()" style="max-width:480px;">
+            <div class="modal-header">
+                <h3><i class="fa fa-gift"></i> Add Package</h3>
+                <button class="modal-close" ng-click="closePkgModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Package list -->
+                <div ng-if="!pkgModal.selected">
+                    <div ng-if="!packages.length" class="text-muted" style="text-align:center;padding:20px;">No active packages found.</div>
+                    <div ng-repeat="pkg in packages"
+                         ng-click="selectPkgToAdd(pkg)"
+                         style="border:1px solid #e0e0e0;border-radius:6px;padding:12px 14px;margin-bottom:10px;cursor:pointer;transition:background .15s;"
+                         onmouseover="this.style.background='#f3e5f5'" onmouseout="this.style.background=''">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <span style="font-weight:700;font-size:14px;">{{pkg.name}}</span>
+                            <span style="color:#2196F3;font-weight:700;">Rs. {{pkg.price | number:2}}</span>
+                        </div>
+                        <div style="margin-top:6px;font-size:12px;color:#666;">
+                            <span ng-repeat="item in pkg.items">
+                                <span style="background:#e3f2fd;color:#1565c0;border-radius:3px;padding:1px 5px;margin:2px;display:inline-block;">
+                                    {{item.productName}}{{item.isOptional ? ' (opt)' : ''}}
+                                </span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Optional items selection -->
+                <div ng-if="pkgModal.selected">
+                    <div style="margin-bottom:10px;">
+                        <button class="btn btn-sm btn-outline" ng-click="backToPkgList()"><i class="fa fa-arrow-left"></i> Back</button>
+                        <strong style="margin-left:10px;">{{pkgModal.selected.name}}</strong>
+                        <span style="color:#2196F3;margin-left:6px;">Rs. {{pkgModal.selected.price | number:2}}</span>
+                    </div>
+
+                    <div ng-if="pkgModal.selected.items.length">
+                        <p style="font-size:13px;color:#555;margin-bottom:8px;"><strong>Products included:</strong></p>
+
+                        <!-- Required items -->
+                        <div ng-repeat="item in pkgModal.selected.items" ng-if="!item.isOptional" style="margin-bottom:6px;">
+                            <label style="display:flex;align-items:center;gap:10px;">
+                                <span style="color:#2e7d32;font-size:11px;background:#e8f5e9;padding:2px 6px;border-radius:3px;min-width:60px;text-align:center;">Required</span>
+                                <span style="font-size:13px;">{{item.productName}}</span>
+                                <span style="font-size:12px;color:#888;">x{{item.quantity | number:2}}</span>
+                            </label>
+                        </div>
+
+                        <!-- Selection groups (radio) -->
+                        <div ng-repeat="grp in getSelectionGroups(pkgModal.selected)" style="margin-bottom:12px;padding:10px;background:#fdf8ff;border:1px solid #e1bee7;border-radius:6px;">
+                            <div style="font-size:12px;font-weight:700;color:#7b1fa2;margin-bottom:6px;"><i class="fa fa-list-ul"></i> Choose 1 from: {{grp}}</div>
+                            <div ng-repeat="item in pkgModal.selected.items" ng-if="item.selectionGroup === grp" style="margin-bottom:4px;">
+                                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                                    <input type="radio" ng-model="pkgModal.selectedGroup[grp]" ng-value="item.id" />
+                                    <span style="font-size:13px;">{{item.productName}}</span>
+                                    <span style="font-size:12px;color:#888;">x{{item.quantity | number:2}}</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Plain optional items (checkbox) -->
+                        <div ng-repeat="item in pkgModal.selected.items" ng-if="item.isOptional && !item.selectionGroup" style="margin-bottom:6px;">
+                            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                                <input type="checkbox" ng-model="pkgModal.selectedOptional[item.id]" />
+                                <span style="color:#6a1b9a;font-size:11px;background:#f3e5f5;padding:2px 6px;border-radius:3px;min-width:60px;text-align:center;">Optional</span>
+                                <span style="font-size:13px;">{{item.productName}}</span>
+                                <span style="font-size:12px;color:#888;">x{{item.quantity | number:2}}</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div ng-if="!pkgModal.selected.items.length" class="text-muted" style="font-size:13px;">No products in this package.</div>
+                </div>
+            </div>
+            <div class="modal-footer" ng-if="pkgModal.selected">
+                <button class="btn btn-outline" ng-click="closePkgModal()">Cancel</button>
+                <button class="btn btn-primary" ng-click="confirmAddPackage()">
+                    <i class="fa fa-plus"></i> Add to Bill
+                </button>
+            </div>
+            <div class="modal-footer" ng-if="!pkgModal.selected">
+                <button class="btn btn-outline" ng-click="closePkgModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal-overlay" ng-if="showPaymentModal" ng-click="closePayment()">
+        <div class="modal-content" ng-click="$event.stopPropagation()">
+            <div class="modal-header">
+                <h3>Add Payment</h3>
+                <button class="modal-close" ng-click="closePayment()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <select class="form-control" ng-model="paymentForm.paymentMethod">
+                        <option ng-repeat="m in paymentMethods" value="{{m}}">{{m}}</option>
+                    </select>
+                </div>
+                <div class="form-group" ng-if="paymentForm.paymentMethod === 'Credit'">
+                    <label>Customer *</label>
+                    <select class="form-control" ng-model="paymentForm.creditCustomerId">
+                        <option value="">— Select Customer —</option>
+                        <option ng-repeat="c in customers" value="{{c.id}}">{{c.name}} (Balance: Rs. {{c.balance | number:2}})</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Amount (Rs.)</label>
+                    <input type="number" class="form-control" ng-model="paymentForm.amount" min="0.01" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Reference / Note</label>
+                    <input class="form-control" ng-model="paymentForm.reference" placeholder="Optional">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" ng-click="closePayment()">Cancel</button>
+                <button class="btn btn-success" ng-click="addPayment()"><i class="fa fa-check"></i> Confirm Payment</button>
+            </div>
+        </div>
+    </div>
+</div>
