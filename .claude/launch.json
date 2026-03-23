@@ -4,7 +4,7 @@
     {
       "name": "NCMS API",
       "runtimeExecutable": "dotnet",
-      "runtimeArgs": ["run", "--project", "src/NCMS.API/NCMS.API.csproj", "-c", "Release"],
+      "runtimeArgs": ["run", "--project", "src/NCMS.API/NCMS.API.csproj", "--launch-profile", "http"],
       "port": 5297
     }
   ]
