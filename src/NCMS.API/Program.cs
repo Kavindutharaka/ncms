@@ -1,5 +1,6 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.IdentityModel.Tokens;
 using NCMS.API.Middleware;
 using NCMS.Core.Interfaces;
@@ -9,6 +10,11 @@ using NCMS.Infrastructure.Seed;
 using NCMS.Service;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Persist Data Protection keys to disk so sessions survive app restarts
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(builder.Environment.ContentRootPath, "keys")))
+    .SetApplicationName("NCMS");
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

@@ -233,7 +233,7 @@
                 itemsHtml += nonScItems.map(itemRow).join('');
             }
             if (scItems.length > 0) {
-                itemsHtml += '<tr><td colspan="3" style="padding:3px 4px;font-size:10px;color:#666;border-top:1px dashed #aaa;">-- Service Charge Items --</td></tr>';
+                itemsHtml += '<tr><td colspan="3" style="padding:3px 4px;font-size:18px;color:#666;border-top:1px dashed #aaa;">-- Service Charge Items --</td></tr>';
                 itemsHtml += scItems.map(itemRow).join('');
             }
 
@@ -248,12 +248,12 @@
             var commSection = '';
 
             var h = '<html><head><title>' + $scope.bill.billNumber + '</title>'
-                + '<style>body{font-family:monospace;font-size:12px;margin:0;padding:12px;width:80mm}h2,h3,p{text-align:center;margin:3px 0}table{width:100%;border-collapse:collapse}td,th{font-size:11px}hr{border:none;border-top:1px dashed #555;margin:5px 0}</style></head><body>'
+                + '<style>body{font-family:monospace;font-size:20px;margin:0;padding:12px;width:80mm}h2,h3,p{text-align:center;margin:3px 0}table{width:100%;border-collapse:collapse}td,th{font-size:19px}hr{border:none;border-top:1px dashed #555;margin:5px 0}</style></head><body>'
                 + '<h2>' + (s.restaurantName || 'Restaurant') + '</h2>'
                 + (s.address ? '<p>' + s.address + '</p>' : '')
                 + (s.contactNumber ? '<p>Tel: ' + s.contactNumber + '</p>' : '')
                 + '<hr><h3>' + $scope.bill.billNumber + '</h3>'
-                + '<p style="font-size:11px;color:#555;">' + dateStr + '</p>'
+                + '<p style="font-size:19px;color:#555;">' + dateStr + '</p>'
                 + '<p>Girls: <strong>' + girlNames + '</strong></p>'
                 + '<hr><table><thead><tr><th style="text-align:left;">Item</th><th>Qty</th><th style="text-align:right;">Total</th></tr></thead><tbody>' + itemsHtml + '</tbody></table>'
                 + '<hr><table>'
@@ -264,8 +264,8 @@
                 + '</table>'
                 + commSection
                 + (pmts ? '<hr><table><thead><tr><th>Method</th><th>Ref</th><th style="text-align:right;">Amt</th></tr></thead><tbody>' + pmts + '</tbody></table>' : '')
-                + '<hr><p style="font-size:10px;">Thank you!</p></body></html>';
-            var w = window.open('', '_blank', 'width=400,height=700');
+                + '<hr><p style="font-size:18px;">Thank you!</p></body></html>';
+            var w = window.open('', '_blank', 'width=500,height=800');
             w.document.write(h); w.document.close(); w.focus(); w.print();
         };
     }]);

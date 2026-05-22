@@ -14,7 +14,7 @@
         $scope.$on('$destroy', function () { $interval.cancel(poll); });
 
         $scope.updateStatus = function (kot, status) {
-            Api.put('/kot/' + kot.id + '/status', JSON.stringify(status))
+            Api.put('/kot/' + kot.id + '/status', status)
                 .then(function () {
                     Notify.success('KOT ' + kot.kotNumber + ' - ' + status);
                     $scope.load();

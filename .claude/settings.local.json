@@ -210,7 +210,13 @@
       "Bash(sed -n '233,237p' \"C:/phv/ncms/src/NCMS.API/Controllers/QuickBillsController.cs\")",
       "Bash(sed -n '216,220p' \"C:/phv/ncms/src/NCMS.API/Controllers/GirlBillsController.cs\")",
       "Bash(sed -n '134,138p' \"C:/phv/ncms/src/NCMS.API/Controllers/StaffBillsController.cs\")",
-      "Bash(powershell.exe -NoProfile -Command \"Compress-Archive -Path ''C:\\\\phv\\\\ncms-publish\\\\*'' -DestinationPath ''C:\\\\phv\\\\ncms-publish.zip'' -Force\")"
+      "Bash(powershell.exe -NoProfile -Command \"Compress-Archive -Path ''C:\\\\phv\\\\ncms-publish\\\\*'' -DestinationPath ''C:\\\\phv\\\\ncms-publish.zip'' -Force\")",
+      "Bash(ls D:/Kavindu/kbnc/*.sln)",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"D:\\\\Kavindu\\\\rename_ncms.ps1\")",
+      "Bash(grep -n \"$scope\\\\..*function\\\\|\\\\.put\\\\|\\\\.delete\\\\|\\\\.post\" \"D:\\\\Kavindu\\\\ncms\\\\src\\\\NCMS.API\\\\wwwroot\\\\app\\\\reservations\\\\reservations.controller.js\")",
+      "Bash(powershell -Command \"Get-ChildItem -Recurse -Filter ''*.js'' | Select-String ''font-size:\\(10|11|12|13|14|15\\)px'' | Select-Object -Unique Path\")",
+      "Bash(dir \"D:\\\\Kavindu\\\\ncms\\\\logs\" /b /o-d)",
+      "Bash(dir \"D:\\\\Kavindu\\\\ncms\\\\src\\\\publish\\\\logs\" /b /o-d)"
     ]
   }
 }

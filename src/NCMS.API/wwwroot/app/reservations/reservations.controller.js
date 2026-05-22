@@ -45,7 +45,7 @@
         };
 
         $scope.updateStatus = function (r, status) {
-            Api.put('/reservations/' + r.id + '/status', JSON.stringify(status))
+            Api.put('/reservations/' + r.id + '/status', status)
                 .then(function () { Notify.success('Status updated'); $scope.load(); })
                 .catch(function () { Notify.error('Error updating status'); });
         };

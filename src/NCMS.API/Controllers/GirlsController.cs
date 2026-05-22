@@ -119,6 +119,18 @@ public class GirlsController : ControllerBase
         return Ok(new GirlDto { Id = girl.Id, Name = girl.Name, ContactNumber = girl.ContactNumber, CommissionPercent = girl.CommissionPercent, IsActive = girl.IsActive, CreatedAt = girl.CreatedAt });
     }
 
+    // DELETE /api/girls/{id}
+    [HttpDelete("{id}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var girl = await _db.Girls.FindAsync(id);
+        if (girl == null) return NotFound();
+        _db.Girls.Remove(girl);
+        await _db.SaveChangesAsync();
+        return Ok(new { message = "Girl deleted successfully" });
+    }
+
     // GET /api/girls/{id}/commission-payments
     [HttpGet("{id}/commission-payments")]
     public async Task<IActionResult> GetCommissionPayments(int id)

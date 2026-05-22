@@ -25,7 +25,7 @@
         $scope.cancelEditMin = function () { $scope.editingMin = null; };
 
         $scope.saveMin = function (s) {
-            Api.put('/stock/' + s.productId + '/minimum', $scope.newMin)
+            Api.put('/stock/' + s.productId + '/minimum', { minimum: parseFloat($scope.newMin) || 0 })
                 .then(function () { Notify.success('Minimum updated'); $scope.editingMin = null; $scope.load(); })
                 .catch(function () { Notify.error('Error updating minimum'); });
         };

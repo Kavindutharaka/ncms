@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     'use strict';
 
     // Billing list - shows open orders ready for billing
@@ -124,11 +124,11 @@
 
             var h = '<html><head><title>Bill ' + ($scope.bill.billNumber||'') + '</title>'
               + '<style>'
-              + 'body{font-family:monospace;font-size:12px;margin:0;padding:12px;width:80mm}'
+              + 'body{font-family:monospace;font-size:20px;margin:0;padding:12px;width:80mm}'
               + 'h2,h3,p{text-align:center;margin:3px 0}'
               + 'table{width:100%;border-collapse:collapse}'
-              + 'td,th{font-size:11px}'
-              + '.sec-title{font-weight:bold;font-size:11px;background:#f5f5f5;padding:2px 4px;margin:4px 0}'
+              + 'td,th{font-size:19px}'
+              + '.sec-title{font-weight:bold;font-size:19px;background:#f5f5f5;padding:2px 4px;margin:4px 0}'
               + 'hr{border:none;border-top:1px dashed #555;margin:5px 0}'
               + '@media print{button{display:none}}'
               + '</style></head><body>'
@@ -137,7 +137,7 @@
               + (s.contactNumber ? '<p>Tel: ' + s.contactNumber + '</p>' : '')
               + '<hr>'
               + '<h3>' + ($scope.bill.billNumber||'') + '</h3>'
-              + '<p style="font-size:11px;color:#555;">' + (function(){ var d=new Date($scope.bill.createdAt); return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) + ' ' + d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); })() + '</p>'
+              + '<p style="font-size:19px;color:#555;">' + (function(){ var d=new Date($scope.bill.createdAt); return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) + ' ' + d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); })() + '</p>'
               + '<p>Table: ' + ($scope.order ? $scope.order.tableNumber : '')
               + '&nbsp;|&nbsp;Waiter: ' + ($scope.order ? $scope.order.waiterName : '') + '</p>'
               + '<hr>';
@@ -166,10 +166,10 @@
               + '</table>'
               + ($scope.bill.creditCustomerName ? '<hr><p><b>Credit: ' + $scope.bill.creditCustomerName + '</b></p>' : '')
               + (pmts ? '<hr><p style="font-weight:bold;margin-bottom:3px;">Payments</p><table><thead><tr><th>Method</th><th>Ref</th><th style="text-align:right;">Amt</th></tr></thead><tbody>' + pmts + '</tbody></table>' : '')
-              + '<hr><p style="font-size:10px;color:#555;">Thank you for visiting!</p>'
+              + '<hr><p style="font-size:18px;color:#555;">Thank you for visiting!</p>'
               + '</body></html>';
 
-            var w = window.open('', '_blank', 'width=400,height=650');
+            var w = window.open('', '_blank', 'width=500,height=800');
             w.document.write(h); w.document.close(); w.focus(); w.print();
         };
 $scope.goBack = function () { $location.path('/billing'); };

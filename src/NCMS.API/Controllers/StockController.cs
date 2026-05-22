@@ -19,6 +19,11 @@ public class StockController : ControllerBase
     public async Task<IActionResult> GetLowStock() => Ok(await _service.GetLowStockAsync());
 
     [HttpPut("{productId}/minimum")]
-    public async Task<IActionResult> UpdateMinimum(int productId, [FromBody] decimal minimum)
-        => await _service.UpdateMinimumStockAsync(productId, minimum) ? Ok() : NotFound();
+    public async Task<IActionResult> UpdateMinimum(int productId, [FromBody] UpdateMinimumRequest req)
+        => await _service.UpdateMinimumStockAsync(productId, req.Minimum) ? Ok() : NotFound();
+
+    public class UpdateMinimumRequest
+    {
+        public decimal Minimum { get; set; }
+    }
 }
